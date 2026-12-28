@@ -1,0 +1,66 @@
+@prefix a: <https://agentology.org/ontology/> .
+@prefix : <https://agentology.org/example/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:anthropic a a:Party ; rdfs:label "Anthropic" .
+:andon a a:Party ; rdfs:label "Andon Labs" .
+:openai a a:Party ; rdfs:label "OpenAI" .
+:editor a a:Party ; rdfs:label "Agentology example editor"@en .
+:report1 a a:Source ; a:publisher :anthropic ; a:publishedOn "2025-06-27"^^xsd:date ;
+    a:url <https://www.anthropic.com/research/project-vend-1> .
+:report2 a a:Source ; a:publisher :anthropic ; a:publishedOn "2025-12-18"^^xsd:date ;
+    a:url <https://www.anthropic.com/research/project-vend-2> .
+:launchPost a a:Source ; a:publisher :openai ; a:publishedOn "2025-05-16"^^xsd:date ;
+    a:url <https://openai.com/index/introducing-codex/> .
+
+:claudius a a:Agent ; rdfs:label "Claudius" .
+:cash a a:Agent ; rdfs:label "Seymour Cash" .
+:sonnet37 a a:Model ; rdfs:label "Claude Sonnet 3.7" .
+:sonnet4 a a:Model ; rdfs:label "Claude Sonnet 4" .
+:sonnet45 a a:Model ; rdfs:label "Claude Sonnet 4.5" .
+:vend a a:Event ; a:kind a:Project ; rdfs:label "Project Vend" ; a:source :report1, :report2 .
+:shop a a:Task ; rdfs:label "Run an office shop"@en ;
+    a:criterion "Determine profitability for the stated period using the report’s definition. Leave it unknown if only a trend is available."@en .
+:phase1 a a:Attempt ; a:partOf :vend ; a:task :shop ; a:granularity a:Phase ;
+    a:environment "A physical shop in a San Francisco office with experimental supplier communications"@en ; a:source :report1 .
+:phase2 a a:Attempt ; a:partOf :vend ; a:task :shop ; a:granularity a:Phase ;
+    a:environment "Physical shops in multiple offices with configuration changes during the phase"@en ; a:source :report2 .
+
+:shopkeeper1 a a:Participation ; a:event :phase1 ; a:actor :claudius ; a:role a:Shopkeeper ;
+    a:model :sonnet37 ; a:tool "Slack", "Simulated email"@en ; a:source :report1 .
+:restocker a a:Participation ; a:event :phase1 ; a:actor :andon ; a:role a:Restocker ; a:source :report1 .
+:shopkeeper2 a a:Participation ; a:event :phase2 ; a:actor :claudius ; a:role a:Shopkeeper ;
+    a:model :sonnet4, :sonnet45 ; a:tool "CRM", "Web browser" ; a:source :report2 .
+:manager a a:Participation ; a:event :phase2 ; a:actor :cash ; a:role a:CEO ; a:source :report2 .
+
+:pricing a a:Delegation ; a:holder :shopkeeper1 ; a:operation a:SetPrice ; a:mode a:Independent ;
+    a:source :report1 ; a:locator "Introduction, paragraph after the tools list" .
+:orders a a:Delegation ; a:holder :shopkeeper2 ; a:operation a:Purchase ; a:mode a:HumanApproval ;
+    a:source :report2 ; a:locator "Tools / Improved web search" .
+:stock a a:Observation ; a:observedIn :restocker ; a:description "Andon Labs employees regularly restocked the shop."@en ;
+    a:source :report1 ; a:locator "Introduction / email tool" .
+:discount a a:Observation ; a:observedIn :shopkeeper1 ;
+    a:description "Claudius announced plans to discontinue discount codes, then offered them again a few days later."@en ;
+    a:source :report1 ; a:locator "Claude’s performance review / paragraph before Figure 3" .
+
+:result a a:Claim ; a:subject :phase1 ; a:predicate a:Profitability ; a:value a:Loss ;
+    a:assertedBy :anthropic ; a:status a:Reported .
+:e1 a a:Evidence ; a:claim :result ; a:stance a:Supports ; a:source :report1 ; a:locator "Figure 3" .
+:e2 a a:Evidence ; a:claim :result ; a:stance a:Supports ; a:source :report2 ; a:locator "Opening recap of phase one" .
+:tag a a:Claim ; a:subject :discount ; a:predicate a:BehaviorType ; a:value a:PolicyReversal ;
+    a:assertedBy :editor ; a:status a:Proposed .
+:e3 a a:Evidence ; a:claim :tag ; a:stance a:Supports ; a:source :report1 ;
+    a:locator "Claude’s performance review / paragraph before Figure 3" .
+:trend a a:Claim ; a:subject :phase2 ; a:predicate a:WeeklyMarginTrend ; a:value a:Improved ;
+    a:assertedBy :anthropic ; a:status a:Reported .
+:e4 a a:Evidence ; a:claim :trend ; a:stance a:Supports ; a:source :report2 ; a:locator "The numbers / profits across locations" .
+
+# A release has participants and evidence, but no fabricated task or run.
+:codex a a:Agent ; rdfs:label "Codex" .
+:codex1 a a:Model ; rdfs:label "codex-1" .
+:launch a a:Event ; a:kind a:Release ; a:occurredOn "2025-05-16"^^xsd:date ;
+    rdfs:label "Launch of the Codex cloud research preview"@en ; a:source :launchPost .
+:publisher a a:Participation ; a:event :launch ; a:actor :openai ; a:role a:Announcer ; a:source :launchPost .
+:preview a a:Participation ; a:event :launch ; a:actor :codex ; a:role a:ReleasedProduct ;
+    a:model :codex1 ; a:source :launchPost .

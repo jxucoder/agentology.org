@@ -1,0 +1,67 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix a: <https://agentology.org/ontology/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Identity and occurrence
+a:Agent a rdfs:Class ; rdfs:label "AI agent"@en .
+a:Version a rdfs:Class ; rdfs:label "Agent version"@en .
+a:Model a rdfs:Class ; rdfs:label "Model or snapshot"@en .
+a:Party a rdfs:Class ; rdfs:label "Person, team or organization"@en .
+a:Event a rdfs:Class ; rdfs:label "Event"@en .
+a:Attempt a rdfs:Class ; rdfs:subClassOf a:Event ; rdfs:label "Task attempt"@en .
+a:Task a rdfs:Class ; rdfs:label "Task"@en .
+a:Participation a rdfs:Class ; rdfs:label "Participation"@en .
+a:Delegation a rdfs:Class ; rdfs:label "Delegation"@en .
+a:Observation a rdfs:Class ; rdfs:label "Observation"@en .
+a:Claim a rdfs:Class ; rdfs:label "Claim"@en .
+a:Evidence a rdfs:Class ; rdfs:label "Evidence"@en .
+a:Source a rdfs:Class ; rdfs:label "Source"@en .
+
+# An event can be a whole project, a release, an incident or an attempt.
+a:versionOf a rdf:Property ; rdfs:domain a:Version ; rdfs:range a:Agent .
+a:partOf a rdf:Property ; rdfs:domain a:Event ; rdfs:range a:Event .
+a:kind a rdf:Property ; rdfs:domain a:Event .
+a:occurredOn a rdf:Property ; rdfs:domain a:Event ; rdfs:range xsd:date .
+a:task a rdf:Property ; rdfs:domain a:Attempt ; rdfs:range a:Task .
+a:granularity a rdf:Property ; rdfs:domain a:Attempt .
+a:environment a rdf:Property ; rdfs:domain a:Attempt .
+a:criterion a rdf:Property ; rdfs:domain a:Task .
+a:event a rdf:Property ; rdfs:domain a:Participation ; rdfs:range a:Event .
+a:actor a rdf:Property ; rdfs:domain a:Participation .
+a:role a rdf:Property ; rdfs:domain a:Participation .
+a:version a rdf:Property ; rdfs:domain a:Participation ; rdfs:range a:Version .
+a:model a rdf:Property ; rdfs:domain a:Participation ; rdfs:range a:Model .
+a:tool a rdf:Property ; rdfs:domain a:Participation .
+a:holder a rdf:Property ; rdfs:domain a:Delegation ; rdfs:range a:Participation .
+a:operation a rdf:Property ; rdfs:domain a:Delegation .
+a:mode a rdf:Property ; rdfs:domain a:Delegation .
+a:observedIn a rdf:Property ; rdfs:domain a:Observation ; rdfs:range a:Participation .
+a:description a rdf:Property ; rdfs:domain a:Observation .
+a:subject a rdf:Property ; rdfs:domain a:Claim .
+a:predicate a rdf:Property ; rdfs:domain a:Claim .
+a:value a rdf:Property ; rdfs:domain a:Claim .
+a:assertedBy a rdf:Property ; rdfs:domain a:Claim ; rdfs:range a:Party .
+a:status a rdf:Property ; rdfs:domain a:Claim .
+a:claim a rdf:Property ; rdfs:domain a:Evidence ; rdfs:range a:Claim .
+a:stance a rdf:Property ; rdfs:domain a:Evidence .
+a:source a rdf:Property ; rdfs:range a:Source .
+a:locator a rdf:Property .
+a:url a rdf:Property ; rdfs:domain a:Source .
+a:publishedOn a rdf:Property ; rdfs:domain a:Source ; rdfs:range xsd:date .
+a:publisher a rdf:Property ; rdfs:domain a:Source ; rdfs:range a:Party .
+
+# Extended catalog. A paper is itself a source, not a separate launch.
+a:Paper a rdfs:Class ; rdfs:subClassOf a:Source .
+a:Benchmark a rdfs:Class .
+a:Topic a rdfs:Class .
+a:involves a rdf:Property ; rdfs:domain a:Event .
+a:organization a rdf:Property ; rdfs:range a:Party .
+a:mentionsBenchmark a rdf:Property ; rdfs:domain a:Event ; rdfs:range a:Benchmark .
+a:documents a rdf:Property ; rdfs:domain a:Paper .
+a:topic a rdf:Property ; rdfs:range a:Topic .
+a:credit a rdf:Property .
+a:summary a rdf:Property .
+a:period a rdf:Property ; rdfs:domain a:Event .
+a:scope a rdf:Property ; rdfs:domain a:Event .
+a:publicationYear a rdf:Property ; rdfs:domain a:Source ; rdfs:range xsd:gYear .

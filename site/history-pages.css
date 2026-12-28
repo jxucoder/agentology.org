@@ -1,0 +1,71 @@
+.history-page .hp-note,.history-page .hp-count{font-size:.89em;line-height:1.55}
+.history-page .hp-stories details{border-top:1px solid var(--rule);padding:.65em 0}
+.history-page .hp-stories details:last-child{border-bottom:1px solid var(--rule)}
+.history-page .hp-stories summary{cursor:pointer;color:var(--accent);font-weight:500}
+.history-page .hp-stories summary:hover{text-decoration:underline}
+.history-page .hp-stories p{margin:.45em 0 .1em 1.15em}
+.history-page .hp-plot{margin:1em 0 1.35em}
+.history-page .hp-plot figcaption{text-align:left;padding-bottom:.6em}
+.history-page .hp-bar{
+  display:grid;grid-template-columns:11em 1fr 4.5em 7.25em;align-items:center;gap:1em;
+  font-size:.9em;line-height:1.45;padding:.62em 0;border-top:1px solid var(--rule);
+  text-decoration:none;font-variant-numeric:tabular-nums
+}
+.history-page .hp-bar:last-child{border-bottom:1px solid var(--rule)}
+.history-page .hp-bar:hover{background:var(--soft)}
+.history-page .hp-bar:hover span:first-child{text-decoration:underline}
+.history-page .hp-bar time,.history-page .hp-days{text-align:right;color:var(--ink)}
+.history-page .hp-days{color:var(--muted)}
+.hp-track{margin:0 .3em;height:3px;background:var(--rule)}
+.hp-track span{display:block;position:relative;background:var(--accent);height:100%}
+.hp-track span::after{
+  content:"";position:absolute;top:50%;right:0;transform:translate(50%,-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--accent)
+}
+.history-page .hp-filters{
+  display:flex;align-items:flex-end;flex-wrap:wrap;gap:.7em .9em;margin:1.2em 0 .7em;
+  font-size:.875em
+}
+.history-page .hp-filters label{
+  display:grid;gap:.25em;font-size:.95em;min-width:0;flex:1 1 6.5em;
+  color:var(--muted);line-height:1.4
+}
+.history-page .hp-filters label:nth-child(-n+2){flex:1.5 1 12em}
+.history-page .hp-filters .hp-term{flex:3 1 14em}
+.history-page .hp-filters :is(select,input,button){
+  font:inherit;padding:.4em .58em;color:var(--ink);background:transparent;
+  min-width:0;max-width:100%;height:2.65em;line-height:1.4;
+  border:1px solid var(--rule);border-radius:4px;box-sizing:border-box
+}
+.history-page .hp-filters :is(button,select){cursor:pointer}
+.history-page .hp-filters :disabled{opacity:.55;cursor:default}
+.history-page .hp-filters button{font-size:.95em;padding:0 1.1em;color:var(--accent)}
+.history-page .hp-filters button:hover{background:var(--soft)}
+.history-page .hp-filters :is(input,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.history-page .hp-count{margin:.75em 0 .45em}
+.history-page .hp-results{list-style:none;margin:0;padding:0}
+.history-page .hp-row{
+  display:grid;grid-template-columns:7.8em minmax(0,1fr);gap:1.1em;
+  border-top:1px solid var(--rule);padding:1em 0;margin:0;
+  font-size:.935em;line-height:1.5;overflow-wrap:anywhere
+}
+.history-page .hp-row:last-child{border-bottom:1px solid var(--rule)}
+.history-page .hp-date,.history-page .hp-credit,.hp-scope{color:var(--muted);font-size:.885em}
+.history-page .hp-title{font-size:1.07em;font-weight:550;display:inline-block;margin-bottom:.13em}
+.history-page .hp-date time{display:block;margin:.2em 0 .08em;color:var(--ink);font-variant-numeric:tabular-nums}
+.history-page .hp-credit{margin-top:.3em}
+.history-page .hp-scope{font-family:ui-monospace,monospace;font-size:.86em;margin:.15em 0 .35em}
+.history-page .hp-Retirement{color:var(--ink);font-weight:550}
+.history-page .hp-Notice{font-style:italic}
+@media(max-width:760px){
+  .history-page .hp-row{display:block}
+  .history-page .hp-date{margin-bottom:.25em}
+  .history-page .hp-date time{display:inline-block;margin:0 .75em 0 0}
+  .history-page .hp-bar{grid-template-columns:1fr auto;gap:.4em .75em}
+  .history-page .hp-bar time{grid-column:2;grid-row:1}
+  .history-page .hp-bar .hp-days{font-size:.9em}
+  .history-page .hp-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}
+  .history-page .hp-filters button{justify-self:start}
+  .history-page .hp-filters :is(input,select){font-size:16px;height:2.4em;width:100%}
+  .history-page .hp-filters button{height:38px}
+}

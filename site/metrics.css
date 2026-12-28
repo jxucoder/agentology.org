@@ -1,0 +1,35 @@
+.metrics { --metric-fill: var(--chart); }
+.metrics .metric-field { display:flex; align-items:center; flex-wrap:wrap; gap:.6em; margin:1.25em 0; font-size:.94em; }
+.metrics select { max-width:100%; text-overflow:ellipsis; font-size:1em; }
+.metrics .table-wrap { overflow-x:auto; }
+.metrics table { width:100%; font-variant-numeric:tabular-nums; }
+.metrics th[scope="row"] { text-align:left; font-weight:500; }
+.metrics #metric-bars { margin-block:1.4em; }
+.metrics .metric-bar { display:grid; grid-template-columns:10.8em minmax(0,1fr) 4em; gap:.8em; align-items:center; font-size:.92em; margin:.75em 0; }
+.metrics .metric-bar strong { text-align:right; font-weight:550; font-variant-numeric:tabular-nums; }
+.metrics .metric-bar span { background:var(--soft); height:.9em; box-shadow:inset 0 0 0 1px var(--rule); }
+.metrics .metric-bar i { background:var(--metric-fill); display:block; height:100%; }
+.metrics .metric-plot { font-size:.88em; color:var(--muted); margin:1.5em 1.25em 1.2em 0; }
+.metrics #metric-curve { position:relative; height:clamp(140px,23vw,225px); margin:1.35em 0 .7em 4em; border-block:1px solid var(--rule); }
+.metrics #metric-curve::before { position:absolute; top:50%; width:100%; content:''; border-bottom:1px solid var(--rule); }
+.metrics #metric-curve span { position:absolute; right:calc(100% + .66em); transform:translateY(-50%); font-variant-numeric:tabular-nums; }
+.metrics #metric-curve svg { display:block; width:100%; height:100%; color:var(--metric-fill); overflow:visible; }
+.metrics #metric-curve i { position:absolute; bottom:0; width:1px; background:var(--metric-fill); }
+.metrics #metric-curve i::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--metric-fill); position:absolute; transform:translate(-50%,-50%); }
+.metrics .metric-plot label { display:block; text-align:center; margin-left:4em; }
+.metrics #metric-size { display:block; width:calc(100% - 4em + 16px); height:28px; margin:0 0 0 calc(4em - 8px); font-size:inherit; accent-color:var(--accent); cursor:ew-resize; }
+.metrics .metric-axis { display:flex; justify-content:space-between; margin:0 -.8em 0 3.6em; }
+.metrics #metric-values { display:grid; grid-template-columns:repeat(3,1fr); margin:1.3em 0; border-block:1px solid var(--rule); padding-block:.8em; font-size:.9em; color:var(--muted); }
+.metrics #metric-values strong { display:block; font-variant-numeric:tabular-nums; font-size:1.36em; font-weight:550; color:var(--ink); }
+.metrics .metric-formula { padding:.8em 0; text-align:center; font:1.12em Georgia,serif; background:var(--soft); }
+.metrics .metric-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.6em; margin:1.25em 0; padding-bottom:1.2em; border-bottom:1px solid var(--rule); }
+.metrics .metric-pair select { width:100%; }
+.metrics .metric-summary { font-size:.94em; }
+.metrics .metric-summary p { margin-block:.6em; }
+@media(max-width:600px) {
+  .metrics .metric-pair { grid-template-columns:minmax(0,1fr); gap:1.3em; }
+  .metrics .metric-bar { grid-template-columns:1fr auto; gap:.3em; margin-block:1em; }
+  .metrics .metric-bar span { grid-area:2/1/3/3; height:.55em; }
+  .metrics #metric-values { font-size:.8em; }
+  .metrics #metric-values strong { font-size:1.18em; }
+}
