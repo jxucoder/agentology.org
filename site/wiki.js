@@ -41,7 +41,7 @@ const names={start:'book',emerging:'layers',about:'info'};
 const library=[
   ...patterns.map(p=>({path:p.id,name:p.title,label:p.group,key:[p.summary,...p.aliases].join(' ')})),
   ...Object.entries(pages).map(([path,name])=>({path,name,label:'Encyclopedia',key:path})),
-  ...ids.map(id=>({path:'record/'+id,name:title(id),label:type(id),key:[blurb(id),when(id),profiles[id]?.domain,records[id].credit,records[id].scope].join(' ')}))
+  ...ids.map(id=>({path:'record/'+id,name:title(id),label:type(id),key:[blurb(id),when(id),paperAffiliations[id]?.schools,profiles[id]?.domain,records[id].credit,records[id].scope].join(' ')}))
 ];
 const entries=new Map(library.map(item=>[item.path,item]));
 const href=path=>'#'+escape(path);
@@ -333,6 +333,7 @@ function record(id){
   const r=records[id],profile=profiles[id];
   const events=eventsOf(id),src=sources(id);
   const data=['kind','scope','role','occurredOn','period','publishedOn','publicationYear','granularity','mode','operation','tool','credit','predicate','value','status','stance','locator'];
+  const affiliation=paperAffiliations[id];
   const fields=data.filter(k=>r[k]).map(k=>`<dt>${human(k)}</dt><dd>${escape(r[k].join(', '))}</dd>`).join('');
   const links=relations[id].filter(e=>!events.includes(e.id)&&(e.key!=='source'||e.incoming));
   const story=id==='claudius'?`<h2>Who ran the shop?</h2><p>Claudius could ${rec('pricing','set prices')}. Employees at Andon Labs ${rec('stock','restocked the shelves')}. During phase two a second agent, ${rec('cash')}, set objectives. A person still had to ${rec('orders','approve purchases')}.</p>
@@ -343,6 +344,7 @@ function record(id){
     ${story}
     ${profile?`<h2>What to look for</h2><p><strong>Task</strong> · ${profile.task}.</p><p>${profile.question}</p><p>Related lesson · ${link(profile.guide)}</p>`:''}
     ${fields?'<dl class="facts">'+fields+'</dl>':''}
+    ${affiliation?`<h2>University affiliations</h2><p>${affiliation.schools.map(escape).join(' · ')}</p><p>${ext(affiliation.source,'Author list · p. 1')}</p>`:''}
     <p class="graph-link"><a href="kinetic/?v=4#record/${id}">${icon('graph')} Locate in graph ${icon('out')}</a>
     ${collection.includes(id)?`<a href="kinetic/?v=4#at/${id}">Replay from this date ${icon('out')}</a>`:''}</p>
     ${events.length?'<h2>In the archive</h2>'+events.map(e=>row(entries.get('record/'+e),friendlyDate(e))).join(''):''}

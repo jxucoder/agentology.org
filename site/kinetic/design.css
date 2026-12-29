@@ -341,7 +341,7 @@ select:hover{border-color:var(--acid)}
 #evolution{
   position:absolute;bottom:0;height:var(--dock);left:var(--pad);right:var(--pad);
   border-top:1px solid var(--rule);background:color-mix(in srgb,var(--base) 93%,transparent);pointer-events:auto;
-  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
+  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;
   grid-template-rows:65px 1fr;column-gap:22px;align-items:center;
 }
 .transport{display:flex;align-items:center;gap:7px}
@@ -355,6 +355,8 @@ select:hover{border-color:var(--acid)}
 #milestone svg{width:16px;color:var(--acid)}
 #milestone:disabled{color:var(--muted);cursor:auto}
 #milestone:disabled svg{display:none}
+#film{height:34px;font-size:13px;white-space:nowrap;gap:5px}
+#film[aria-pressed=true]{color:var(--acid)}
 #today,#speed{font-size:13px;height:34px}
 #speed{min-width:34px;font-variant-numeric:tabular-nums}
 #today{border:1px solid #ffffff40;padding:0 16px;border-radius:30px}
@@ -376,7 +378,7 @@ select:hover{border-color:var(--acid)}
   #graph #key{bottom:auto}
   #zoom,.atGraph #motion{bottom:calc(var(--dock) + 11px);top:auto}
   .atGraph #motion{right:calc(var(--pad) + 123px);height:34px;width:34px}
-  #evolution{grid-template-columns:auto 1fr auto auto;grid-template-rows:54px 29px auto;column-gap:10px}
+  #evolution{grid-template-columns:auto 1fr auto auto auto;grid-template-rows:54px 29px auto;column-gap:10px}
   #asOf{font-size:28px}
   #milestone{grid-column:1/-1;grid-row:2;align-self:start;font-size:13px}
   #timePlay{width:36px;height:36px}
@@ -420,3 +422,42 @@ select:hover{border-color:var(--acid)}
   #milestone{grid-column:3;grid-row:1;align-self:center}
 }
 .wiki-link{display:block;color:var(--acid);font-size:14px;margin-top:16px}
+
+@media(max-width:470px){
+  #evolution{column-gap:5px}
+  #film{font-size:11px}
+  .transport{gap:0}
+  #today{padding:0 7px}
+}
+@media(max-width:365px){
+  #evolution{column-gap:3px}
+  #timePlay{width:29px;height:29px}
+  .transport button:not(.round){width:21px}
+  #speed{min-width:24px}
+  #today{padding:0 4px}
+}
+
+
+#filmYear,#filmStatus,.filming #milestone{display:none}
+.filming #filmStatus{display:block;font-size:13px;color:var(--muted)}
+@media(min-width:1100px) and (min-aspect-ratio:3/2) and (min-height:610px){
+  .filming #filmYear{display:block;position:absolute;left:var(--pad);top:44%;transform:translateY(-50%);font:350 7.5vw/1 Inter;letter-spacing:-.08em;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+  .filming #filmStatus{grid-column:1/-1;grid-row:2;align-self:start;font-size:12px}
+}
+@media(max-width:380px) and (min-height:541px){
+  .atGraph #motion{display:flex;right:calc(var(--pad) + 105px)}
+  #zoom{gap:3px}
+  #zoom .round,.atGraph #motion{width:30px;height:30px}
+  .lenses select{max-width:39vw}
+}
+
+.org-mark{width:32px;height:32px;object-fit:contain;padding:4px;background:var(--atlas-event);border-radius:50%;vertical-align:middle;margin-right:10px}
+.affiliations{margin-bottom:18px}
+.affiliations .school{display:block;text-align:left;color:var(--atlas-paper);padding:5px 0;line-height:1.35}
+.affiliations .school:hover{text-decoration:underline}
+.affiliations a{display:inline-block;color:#b9bdc1;font-size:13px;margin-top:8px}
+#key button[data-filter="Models"]:before{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+#filmYear>span,#milestone>span,#asOf{position:relative}
+.outgoing{position:absolute;inset:0;pointer-events:none;white-space:nowrap}

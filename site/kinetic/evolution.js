@@ -35,8 +35,39 @@ function makeStops(end){
   return stops;
 }
 const stops=makeStops(todayKey),endIndex=stops.length-1;
-let position=endIndex,playing=false,rate=1,deadline=0,steps=[],highlight=new Set();
+let position=endIndex,playing=false,rate=8,deadline=0,steps=[],highlight=new Set();
+// A continuous clock compresses quiet decades while keeping recent dates distinct.
+// Equal dates enter together. The range still maps to the original archive stops.
+let cinema=false,filmTime=0,filmStamp=0,filmFade=1;
+function filmDate(date){
+  const start=Number(date.slice(0,4));
+  const fraction=(Date.parse(date)-Date.UTC(start,0))/(Date.UTC(start+1,0)-Date.UTC(start,0));
+  const year=start+fraction;
+  return (Math.min(year,2010)-firstYear)*.2+
+    Math.max(0,Math.min(year,2020)-2010)*.62+Math.max(0,year-2020)*2.3;
+}
+const timings=stops.map(s=>filmDate(s.date));
+function advanceFilm(now){
+  const start=steps[0],finish=timings[endIndex]+3;
+  filmTime+=Math.min(.1,(now-filmStamp)/1000)*rate;
+  filmStamp=now;
+  if(filmTime>=finish)filmTime=timings[start];
+  filmFade=reduce.matches?1:smooth((finish-filmTime)/1.6);
+  let index=position;
+  if(index===endIndex||timings[index]>filmTime)index=start;
+  while(index<endIndex-1&&timings[index+1]<=filmTime)index++;
+  if(index!==position)seek(index);
+  const next=timings[index+1],span=next-timings[index];
+  const cursor=index+(span>0?clamp((filmTime-timings[index])/span):0);
+  $('#timeRange').value=cursor;
+  $('#evolution').style.setProperty('--played',cursor/endIndex*100+'%');
+}
 function stopHistory(){
+  $('#graph').classList.remove('filming');
+  cinema=false;filmFade=1;
+  $('#film').setAttribute('aria-pressed','false');
+  $('#timeRange').value=position;
+  $('#evolution').style.setProperty('--played',position/endIndex*100+'%');
   playing=false;
   $('#timePlay').innerHTML=icon('play');
   $('#timePlay').setAttribute('aria-label',position===endIndex?'Replay from first milestone':'Play history');
@@ -52,6 +83,7 @@ function playHistory(){
 function advanceHistory(now){
   if(!playing)return;
   if(chapter!==2||active||searchBox.open||$('#lesson').open){stopHistory();return;}
+  if(cinema){advanceFilm(now);return;}
   if(now<deadline)return;
   seek(steps.find(i=>i>position)??endIndex);
   deadline=now+(stops[position].date<'2016'?1600:1000)/rate;
@@ -64,6 +96,24 @@ function jump(index){
   stopHistory();
   seek(index);
 }
+// Crossfade only the changed text. The live value updates immediately.
+function playbackText(el,value){
+  const old=el.lastChild?.textContent;
+  if(old===value)return;
+  el.textContent=value;
+  if(!playing||reduce.matches||!old||!el.offsetWidth)return;
+  const duration=cinema?Math.min(210,760/rate):Math.min(240,600/rate);
+  const outgoing=document.createElement('span');
+  outgoing.ariaHidden='true';
+  outgoing.textContent=old;
+  outgoing.className='outgoing';
+  const current=document.createElement('span');
+  current.textContent=value;
+  el.replaceChildren(outgoing,current);
+  const options={duration,easing:'ease-out'};
+  outgoing.animate({opacity:[1,0]},options).onfinish=()=>outgoing.remove();
+  current.animate({opacity:[0,1]},options);
+}
 function seek(index){
   position=index;
   if(index===endIndex)stopHistory();
@@ -71,18 +121,19 @@ function seek(index){
   const current=steps.findLast(i=>i<=index);
   const id=stops[current]?.id;
   const isCurrent=id&&date===when(id)&&index!==endIndex;
-  highlight=new Set(isCurrent?[id,...(records[id].involves||[]),...(records[id].documents||[])]:[]);
+  highlight=new Set(isCurrent&&!cinema?[id,...(records[id].involves||[]),...(records[id].documents||[])]:[]);
   const range=$('#timeRange');
   range.value=index;
   range.setAttribute('aria-valuetext',date+(isCurrent?' · '+title(id):''));
   $('#evolution').style.setProperty('--played',index/endIndex*100+'%');
-  $('#asOf').textContent=date.slice(0,4);
+  playbackText($('#asOf'),date.slice(0,4));
+  playbackText($('#filmYear span'),date.slice(0,4));
   $('#asOf').title='Through '+date+' · '+$('#dateHelp').textContent;
   const b=$('#milestone');
   b.disabled=!id;
   const prefix=isCurrent?'':'Latest · ';
-  b.querySelector('span').textContent=id?prefix+friendlyDate(id)+' · '+title(id):'No milestones yet';
-  b.title=id?b.textContent:'';
+  playbackText(b.querySelector('span'),id?prefix+friendlyDate(id)+' · '+title(id):'No milestones yet');
+  b.title=id?b.querySelector('span').lastChild.textContent:'';
   b.onclick=id?()=>read(id):null;
   $('#prevEvent').disabled=!steps.some(i=>i<index);
   $('#nextEvent').disabled=index===endIndex;
@@ -101,16 +152,32 @@ function refreshScale(){
 function setupEvolution(){
   const range=$('#timeRange');
   range.max=endIndex;
+  range.step='any';
+  range.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    jump(clamp(position+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1),0,endIndex));
+  };
+  $('#film').onclick=()=>{
+    if(cinema){stopHistory();return;}
+    if(!steps.length)return;
+    const start=position===endIndex||position<steps[0]?steps[0]:position;
+    playHistory();
+    cinema=true;filmTime=timings[start];filmStamp=performance.now();
+    $('#film').setAttribute('aria-pressed','true');
+    $('#graph').classList.add('filming');
+    highlight.clear();
+  };
   range.title=$('#dateHelp').textContent;
   range.onpointerdown=stopHistory;
-  range.oninput=()=>jump(Number(range.value));
+  range.oninput=()=>jump(Math.round(Number(range.value)));
   $('#years').innerHTML=[1966,1990,2010,2020,2023,2024,2025,2026].map(y=>{
     const i=stops.findIndex(s=>s.date.startsWith(y));
     return i<0?'':'<span style="left:'+100*i/endIndex+'%">'+y+'</span>';
   }).join('');
   $('#timePlay').onclick=()=>playing?stopHistory():playHistory();
   $('#speed').onclick=()=>{
-    rate=rate===4?.5:rate*2;
+    rate=rate===8?.5:rate*2;
     $('#speed').textContent=rate+'×';
     if(playing)deadline=performance.now()+1000/rate;
   };

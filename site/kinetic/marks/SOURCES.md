@@ -1,0 +1,83 @@
+# Organization marks
+
+Local icons identify organizations. Trademarks belong to their respective owners. No endorsement is implied. Lobe Icons uses the MIT license and Simple Icons uses CC0. Original license texts are included here. Monochrome SVGs use dark ink on a light disk.
+
+- agnoInc.png — https://www.agno.com/apple-touch-icon.png
+- alibaba.svg — @lobehub/icons-static-svg 1.107.0 / alibaba-color.svg
+- amazon.svg — simple-icons 11.15.0 / amazon.svg
+- andon.png — https://andonlabs.com/favicon-96x96.png
+- anthropic.svg — @lobehub/icons-static-svg 1.107.0 / anthropic.svg
+- anysphere.svg — https://anysphere.inc/favicon.svg
+- apple.svg — @lobehub/icons-static-svg 1.107.0 / apple.svg
+- augmentComputing.svg — https://www.augmentcode.com/favicon.svg
+- blockInc.png — https://block.xyz/brand_reskin/favicon/reskin-064p.png
+- browserbase.svg — https://www.browserbase.com/favicon.svg
+- cognition.svg — https://cognition.ai/icon.svg?icon.3dp9d-eigztrd.svg
+- crewaiInc.svg — @lobehub/icons-static-svg 1.107.0 / crewai-color.svg
+- dailyInc.png — https://www.daily.co/icon.png?icon.3apzgf19zqf4s.png
+- deepmind.svg — @lobehub/icons-static-svg 1.107.0 / deepmind-color.svg
+- deepseek.svg — @lobehub/icons-static-svg 1.107.0 / deepseek-color.svg
+- deepsetGmbH.png — https://cdn.prod.website-files.com/6752ed90ddf74c98d49aa0a4/678f8f312642643d113de134_favicon%201.png
+- denverTechnologies.svg — simple-icons 16.42.0 / warp.svg
+- earendilInc.svg — https://earendil.com/static/favicon/square.svg
+- factoryAI.svg — https://factory.com/favicon.svg
+- githubOrg.svg — @lobehub/icons-static-svg 1.107.0 / github.svg
+- google.svg — @lobehub/icons-static-svg 1.107.0 / google-color.svg
+- huggingFace.svg — @lobehub/icons-static-svg 1.107.0 / huggingface-color.svg
+- ibm.svg — @lobehub/icons-static-svg 1.107.0 / ibm.svg
+- jetbrains.svg — simple-icons 16.42.0 / jetbrains.svg
+- keplerSoftware.svg — @lobehub/icons-static-svg 1.107.0 / mastra.svg
+- langchainInc.svg — @lobehub/icons-static-svg 1.107.0 / langchain-color.svg
+- lettaInc.png — https://avatars.githubusercontent.com/u/177780362?v=4&s=96
+- livekitInc.svg — @lobehub/icons-static-svg 1.107.0 / livekit-color.svg
+- llamaIndexInc.svg — @lobehub/icons-static-svg 1.107.0 / llamaindex-color.svg
+- lovableLabs.svg — @lobehub/icons-static-svg 1.107.0 / lovable-color.svg
+- meta.svg — @lobehub/icons-static-svg 1.107.0 / meta-color.svg
+- mistralAI.svg — @lobehub/icons-static-svg 1.107.0 / mistral-color.svg
+- ms.svg — @lobehub/icons-static-svg 1.107.0 / microsoft-color.svg
+- openai.svg — @lobehub/icons-static-svg 1.107.0 / openai.svg
+- pydanticServices.svg — simple-icons 16.42.0 / pydantic.svg
+- vercelInc.svg — @lobehub/icons-static-svg 1.107.0 / vercel.svg
+- zedIndustries.svg — simple-icons 16.42.0 / zedindustries.svg
+
+## Additional marks
+
+- agentZero.png — https://www.agent-zero.ai/res/favicon_round.png
+- browser-use.png — https://browser-use.com/apple-touch-icon.png
+- cmu.ico — https://www.cmu.edu/themes/custom/cmu_base/favicon.ico
+- continue.png — https://www.continue.dev/favicon.png
+- editor.svg — Agentology · assets/mark.svg
+- mit.ico — https://www.csail.mit.edu/themes/custom/csail/images/favicon.ico
+- nasa.png — https://www.nasa.gov/wp-content/plugins/nasa-hds-core-setup/assets/favicons/apple-touch-icon-76x76.png
+- openInterpreter.png — https://openinterpreter.com/apple-icon?c4f9453b74d8034f
+- product-amp.svg — @lobehub/icons-static-svg 1.107.0 / amp-color.svg
+- product-antigravity.svg — @lobehub/icons-static-svg 1.107.0 / antigravity-color.svg
+- product-claude.svg — @lobehub/icons-static-svg 1.107.0 / claude-color.svg
+- product-claudecode.svg — @lobehub/icons-static-svg 1.107.0 / claudecode-color.svg
+- product-cline.svg — @lobehub/icons-static-svg 1.107.0 / cline.svg
+- product-coderabbit.svg — simple-icons 16.42.0 / coderabbit.svg
+- product-codex.svg — @lobehub/icons-static-svg 1.107.0 / codex-color.svg
+- product-copilot.svg — @lobehub/icons-static-svg 1.107.0 / copilot-color.svg
+- product-cursor.svg — @lobehub/icons-static-svg 1.107.0 / cursor.svg
+- product-devin.svg — @lobehub/icons-static-svg 1.107.0 / devin-color.svg
+- product-gemini.svg — @lobehub/icons-static-svg 1.107.0 / gemini-color.svg
+- product-geminicli.svg — @lobehub/icons-static-svg 1.107.0 / geminicli-color.svg
+- product-githubcopilot.svg — @lobehub/icons-static-svg 1.107.0 / githubcopilot.svg
+- product-goose.svg — @lobehub/icons-static-svg 1.107.0 / goose.svg
+- product-hermesagent.svg — @lobehub/icons-static-svg 1.107.0 / hermesagent.svg
+- product-junie.svg — @lobehub/icons-static-svg 1.107.0 / junie-color.svg
+- product-kilocode.svg — @lobehub/icons-static-svg 1.107.0 / kilocode.svg
+- product-kiro.svg — @lobehub/icons-static-svg 1.107.0 / kiro-color.svg
+- product-manus.svg — @lobehub/icons-static-svg 1.107.0 / manus.svg
+- product-openai.svg — @lobehub/icons-static-svg 1.107.0 / openai.svg
+- product-opencode.svg — @lobehub/icons-static-svg 1.107.0 / opencode.svg
+- product-openhands.svg — @lobehub/icons-static-svg 1.107.0 / openhands-color.svg
+- product-qwen.svg — @lobehub/icons-static-svg 1.107.0 / qwen-color.svg
+- product-roocode.svg — @lobehub/icons-static-svg 1.107.0 / roocode.svg
+- product-trae.svg — @lobehub/icons-static-svg 1.107.0 / trae-color.svg
+- product-windsurf.svg — @lobehub/icons-static-svg 1.107.0 / windsurf.svg
+- skyvern.png — https://www.skyvern.com/apple-touch-icon.png
+- sri.png — https://www.sri.com/wp-content/uploads/2023/10/cropped-future-cube-bg-white-192x192.png
+- stanford.png — https://identity.stanford.edu/wp-content/uploads/sites/3/2020/07/block-s-right.png
+- ukAISecurityInstitute.png — https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6851b4acf52818a86a4f9f86_AISI%20icon%20256.png
+- jules.svg — https://jules.google/favicon.svg

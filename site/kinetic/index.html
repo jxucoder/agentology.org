@@ -9,15 +9,19 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="../colors.css">
   <script defer src="../colors.js"></script>
-  <link rel="stylesheet" href="design.css">
+  <link rel="stylesheet" href="design.css?v=4">
   <script defer src="records.js"></script>
   <script defer src="../catalog.js"></script>
   <script defer src="particles.js"></script>
   <script defer src="coordinates.js"></script>
   <script defer src="explore.js"></script>
-  <script defer src="evolution.js"></script>
-  <script defer src="network.js"></script>
-  <script defer src="experience.js"></script>
+  <script defer src="evolution.js?v=3"></script>
+  <script defer src="marks.js?v=2"></script>
+  <script defer src="affiliations.js"></script>
+  <script defer src="forces.min.js?v=2"></script>
+  <script defer src="physics.js?v=3"></script>
+  <script defer src="network.js?v=9"></script>
+  <script defer src="experience.js?v=4"></script>
 </head>
 <body>
   <svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -78,6 +82,7 @@
       </section>
       <section id="graph" aria-label="Knowledge graph" inert>
         <div class="heading"><div class="eyebrow"><i></i><span id="counts"></span></div><h2>Knowledge graph</h2><p>Drag to rotate · Select a node to inspect</p></div>
+        <div id="filmYear" aria-hidden="true"><span></span></div>
         <div id="key" aria-label="Filter by record type"></div>
         <div class="lenses"><select id="lens" aria-label="Graph collection"></select><button id="lessonLink">Learn with GPT-4 <svg><use href="#arrow"/></svg></button></div>
         <div id="zoom">
@@ -93,8 +98,10 @@
             <button id="nextEvent" aria-label="Next milestone"><svg><use href="#arrow"/></svg></button>
           </div>
           <output id="asOf" for="timeRange"></output>
+          <span id="filmStatus">Continuous replay · Pause to inspect a milestone</span>
           <button id="milestone"><span></span><svg class="out"><use href="#arrow"/></svg></button>
-          <button id="speed" title="Change playback speed">1×</button>
+          <button id="film" aria-pressed="false" title="Loop the history of AI">Time-lapse</button>
+          <button id="speed" title="Change playback speed">8×</button>
           <button id="today">Today</button>
           <div class="scale">
             <div id="ticks" aria-hidden="true"></div>

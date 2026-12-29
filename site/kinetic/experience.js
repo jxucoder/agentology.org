@@ -155,6 +155,8 @@ function read(id,back=false){
   if($('#lesson').open)$('#lesson').close();
   if(!byId[id].show)setLens('All records');
   $('#history').style.visibility=stack.length?'visible':'hidden';
+  const affiliations=paperAffiliations[id];
+  const mark=entityMarks[id];
   const r=records[id],fields=['kind','scope','role','granularity','period','occurredOn','publishedOn','publicationYear','credit','operation','mode','predicate','value','status','stance','locator'];
   const data=fields.filter(k=>r[k]).map(k=>`<dt>${human(k)}</dt><dd>${k==='locator'?r[k][0]:human(r[k][0])}</dd>`).join('');
   const linked=relations[id].filter(e=>(e.key!=='source'||e.incoming)&&!(type(id)==='Party'&&type(e.id)==='Source'))
@@ -168,8 +170,11 @@ function read(id,back=false){
   const company=type(id)==='Party'&&relations[id].some(e=>isModelEvent(e.id)&&!isExit(e.id));
   const lessonIndex=[['gptFour','omni'],['verifiedB','sweB','paper_swebench'],['claudius','phase1','phase2','sonnet37']].findIndex(set=>set.includes(id));
   const original=sources(id).map(key=>`<a class="link" target="_blank" rel="noopener noreferrer" href="${records[key].url[0]}"><span><small>${sourceLabel(key)}</small>${title(key)}</span>${icon('arrow','out')}</a>`).join('');
-  $('#reading').innerHTML=`<div class="eyebrow"><i></i>${type(id)}</div><h2>${title(id)}</h2><p>${blurb(id)}</p>
-    ${data?'<dl>'+data+'</dl>':''}
+  $('#reading').innerHTML=`<div class="eyebrow"><i></i>${type(id)}</div><h2>${mark?'<img class="org-mark" alt="" src="marks/'+mark+'">':''}${title(id)}</h2><p>${blurb(id)}</p>
+    ${affiliations?`<div class="affiliations"><h3>University affiliations</h3>
+      ${affiliations.schools.map(s=>'<button class="school">'+s+'</button>').join('')}
+      <a href="${affiliations.source}" target="_blank" rel="noopener noreferrer">Author list · p. 1 ↗</a></div>`:''}
+    <dl>${data}<dt>PageRank</dt><dd>${(byId[id].rank*visible.length).toFixed(2)}× the average of ${visible.length} visible records</dd></dl>
     ${chapter!==2?`<button class="primary" id="fly">${icon('net')} Locate in graph</button>`:''}
     ${collection.includes(id)?'<button id="snapshot">View graph at '+friendlyDate(id)+' →</button>':''}
     <a class="wiki-link" href="../#record/${id}">Read encyclopedia entry →</a>
@@ -186,6 +191,9 @@ function read(id,back=false){
   };
   if($('#lifeView'))$('#lifeView').onclick=()=>{go(1);selectTimeline('GPT-4 lifecycle');};
   if($('#relatedLesson'))$('#relatedLesson').onclick=()=>lesson(lessonIndex);
+  $$('#reading .school').forEach(button=>button.onclick=()=>{
+    search();$('#searchBox input').value=button.textContent;category(groups.indexOf('Paper'));
+  });
   if($('#fly'))$('#fly').onclick=()=>{
     window.scrollTo({top:2*scrollSpan,behavior:reduce.matches?'instant':'smooth'});
     $('#fly').remove();
@@ -204,10 +212,15 @@ document.addEventListener('click',e=>{
 function results(){
   const phrase=$('#searchBox input').value.trim().toLowerCase();
   const hits=ids.filter(id=>(!filter||filter===type(id))&&
-    [title(id),desc(id),type(id),...Object.values(records[id]).flat(),...relations[id].map(e=>title(e.id))].join(' ').toLowerCase().includes(phrase));
+    [title(id),desc(id),type(id),paperAffiliations[id]?.schools,...Object.values(records[id]).flat(),...relations[id].map(e=>title(e.id))].join(' ').toLowerCase().includes(phrase));
   const score=id=>Number(title(id).toLowerCase()===phrase)*10+Number(title(id).toLowerCase().startsWith(phrase))*2+Number(features.includes(id));
   hits.sort((a,b)=>score(b)-score(a)||title(a).localeCompare(title(b)));
-  $('#results').innerHTML=hits.map(id=>row(id,type(id))).join('')||'<p>No records match this search.</p>';
+  $('#results').innerHTML=hits.map(id=>{
+    const schools=paperAffiliations[id]?.schools;
+    if(!schools)return row(id,type(id));
+    const school=schools.find(s=>s.toLowerCase().includes(phrase))||schools[0];
+    return row(id,'Paper · '+school+(schools.length>1?' +'+(schools.length-1):''));
+  }).join('')||'<p>No records match this search.</p>';
   $('#results').scrollTop=0;
 }
 const groups=['',...new Set(['Agent','Model','Benchmark','Paper','Event','Party','Observation',...ids.map(type)])];
@@ -255,16 +268,20 @@ function deepLink(){
     return;
   }
   if(target==='learn'){lesson();return;}
-  if(!['graph','evolution','timeline','gpt-4','models'].includes(target))return;
+  if(!['graph','film','evolution','timeline','gpt-4','models'].includes(target))return;
   if($('#lesson').open)$('#lesson').close();
   dismiss();
-  const network=['graph','evolution','gpt-4'].includes(target);
+  const network=['graph','film','evolution','gpt-4'].includes(target);
   if(network){
     setLens(target==='gpt-4'?'GPT-4 lifecycle':'All records');
     jump(target==='evolution'?0:endIndex);
   }
   else selectTimeline(target==='models'?'Model debuts & updates':'All milestones');
   window.scrollTo({top:scrollSpan*(network?2:1),behavior:'instant'});
+  if(target==='film'&&!reduce.matches){
+    progress=chapter=2;
+    $('#film').click();
+  }
 }
 window.addEventListener('hashchange',deepLink);
 deepLink();
