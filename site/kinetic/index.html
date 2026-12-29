@@ -9,7 +9,7 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="../colors.css">
   <script defer src="../colors.js"></script>
-  <link rel="stylesheet" href="design.css?v=4">
+  <link rel="stylesheet" href="design.css?v=6">
   <script defer src="records.js"></script>
   <script defer src="../catalog.js"></script>
   <script defer src="particles.js"></script>
@@ -20,8 +20,9 @@
   <script defer src="affiliations.js"></script>
   <script defer src="forces.min.js?v=2"></script>
   <script defer src="physics.js?v=3"></script>
-  <script defer src="network.js?v=9"></script>
-  <script defer src="experience.js?v=4"></script>
+  <script defer src="relationships.js"></script>
+  <script defer src="network.js?v=11"></script>
+  <script defer src="experience.js?v=5"></script>
 </head>
 <body>
   <svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -82,6 +83,12 @@
       </section>
       <section id="graph" aria-label="Knowledge graph" inert>
         <div class="heading"><div class="eyebrow"><i></i><span id="counts"></span></div><h2>Knowledge graph</h2><p>Drag to rotate · Select a node to inspect</p></div>
+        <div id="trends" hidden>
+          <div>Model &amp; agent links · prior → latest 12 mo</div>
+          <button id="leading"><span>Leading</span><b></b><small></small></button>
+          <button id="fading"><span>Fading</span><b></b><small></small></button>
+        </div>
+        <div id="connections" hidden></div>
         <div id="filmYear" aria-hidden="true"><span></span></div>
         <div id="key" aria-label="Filter by record type"></div>
         <div class="lenses"><select id="lens" aria-label="Graph collection"></select><button id="lessonLink">Learn with GPT-4 <svg><use href="#arrow"/></svg></button></div>

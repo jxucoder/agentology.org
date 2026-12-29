@@ -9,11 +9,11 @@ function emblem(mark,tone){
   const c=tile.getContext('2d');
   image.onload=()=>{
     c.drawImage(sphere(tone),0,0);
-    c.beginPath();c.arc(96,96,39,0,TAU);
+    c.beginPath();c.arc(96,96,42,0,TAU);
     const frost=c.createLinearGradient(80,57,112,135);
     frost.addColorStop(0,'#fffffff7');frost.addColorStop(.7,'#e6f0f6db');frost.addColorStop(1,'#ffffffef');
     c.fillStyle=frost;c.fill();c.clip();
-    const size=62/Math.max(image.naturalWidth,image.naturalHeight);
+    const size=72/Math.max(image.naturalWidth,image.naturalHeight);
     const width=image.naturalWidth*size,height=image.naturalHeight*size;
     c.drawImage(image,96-width/2,96-height/2,width,height);
     tile.loaded=true;
@@ -55,30 +55,22 @@ let life=false,visible=[],shownLinks=[],labels=[],adjacent=new Set(),lastActive,
 let yaw=0,pitch=0,magnify=1,panX=0,panY=0;
 const camera={x:0,y:0,z:1};
 function resetCamera(){yaw=0;pitch=0;magnify=1;panX=0;panY=0;layoutChanged=true;}
-const companyEvents=new Map();
+let viewEdges=[],currentEdges=[],retirements=false;
 function setLens(key){
   stopHistory();
   $$('#key button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===key));
   const selector=$('#lens');selector.value=key;
   life=key==='GPT-4 lifecycle';
-  const matches=new Set(ids.filter(lenses[key]));
+  retirements=key==='Retirements';
+  const matches=new Set(entityIds.filter(lenses[key]));
+  viewEdges=entityEdges.filter(e=>retirements?isExit(e.record):matches.has(e.from)||matches.has(e.to));
   const inView=new Set(matches);
-  for(const id of matches)for(const e of relations[id])inView.add(e.id);
-  // Keep companies attached to their actual events, never infer a direct
-  // company–model edge or display a release before its date.
-  companyEvents.clear();
-  if(key==='Models'){
-    for(const id of inView){
-      if(type(id)!=='Event'||!isModelEvent(id))continue;
-      for(const org of records[id].organization||[]){
-        if(!organizationMarks[org])continue;
-        inView.add(org);
-        if(!companyEvents.has(org))companyEvents.set(org,[]);
-        companyEvents.get(org).push(id);
-      }
-    }
+  for(const e of viewEdges){
+    inView.add(e.from);inView.add(e.to);inView.add(e.record);
   }
+  if(key==='All records')for(const id of collection)inView.add(id);
   if(life){
+    for(const e of relations.gptFour)inView.add(e.id);
     for(const id of inView){
       if(id!=='gptFour'&&type(id)!=='Event')inView.delete(id);
       else matches.add(id);
@@ -89,12 +81,12 @@ function setLens(key){
 
   for(const n of nodes){
     n.inLens=inView.has(n.id);
-    n.key=matches.has(n.id);
+    n.key=matches.has(n.id)||retirements&&inView.has(n.id);
     n.priorityView=n.priority+(n.key?0:200);
     n.mainView=filtered?n.key:n.main;
   }
   $('#graph .heading h2').textContent=life?'GPT-4 lifecycle':'Knowledge graph';
-  $('#graph .heading p').textContent=life?'Clockwise from launch · Select a date for scope':'Drag to rotate · Size reflects PageRank';
+  $('#graph .heading p').textContent=life?'Clockwise from launch · Select a date for scope':'Drag to rotate · Size reflects PageRank and links';
   const x0=Math.min(...cohort.map(n=>n.baseX)),x1=Math.max(...cohort.map(n=>n.baseX));
   const y0=Math.min(...cohort.map(n=>n.baseY)),y1=Math.max(...cohort.map(n=>n.baseY));
   for(const n of cohort){
@@ -115,15 +107,20 @@ function setLens(key){
 }
 function updateSnapshot(date){
   const known=id=>firstSeen[id]<=date;
+  currentEdges=life?[]:viewEdges.filter(e=>e.date<=date);
+  const connected=new Set(currentEdges.flatMap(e=>[e.from,e.to]));
+  const activity=activityAt(date,currentEdges);
   for(const n of nodes){
     const wasVisible=n.show;
-    n.show=n.inLens&&known(n.id)&&(n.key||companyEvents.get(n.id)?.some(known)||relations[n.id].some(e=>byId[e.id].key&&known(e.id)));
+    n.show=n.inLens&&known(n.id)&&(life||entities.has(n.id)&&
+      (connected.has(n.id)||n.key&&!retirements));
     if(!n.show){n.alpha=0;n.body=null;n.size=0;}
     n.arrival=playing&&!reduce.matches?(wasVisible?n.arrival:0):1;
     n.settling=playing&&!cinema&&wasVisible&&n.show&&!reduce.matches;
   }
   visible=nodes.filter(n=>n.show);
-  shownLinks=links.filter(([a,b])=>a.show&&b.show);
+  shownLinks=life?links.filter(([a,b])=>a.show&&b.show):
+    currentEdges.map(e=>[byId[e.from],byId[e.to],e.record]);
   rankSnapshot(visible,shownLinks);
   for(const n of visible){
     // Compare each score to the mean of the current view.
@@ -132,10 +129,23 @@ function updateSnapshot(date){
     n.targetSize=n.key?base+weight*(n.mainView?2.65:1.5):1.4+weight*.55;
     if(n.key&&!life)n.targetSize+=7*smooth((weight-1.5)/3.5);
     if(n.logo&&!n.key)n.targetSize=9+weight*2;
+    if(n.logo)n.targetSize*=1.25;
+    // Reward direct links in this snapshot without letting one hub fill the view.
+    n.activity=activity.get(n.id);
+    n.trend=1;
+    if(!life&&n.key&&(n.model||type(n.id)==='Agent')){
+      n.targetSize+=(n.model?21:16)*n.degree/(n.degree+4);
+      if(!retirements){
+        const {now,before}=n.activity||{now:0,before:0};
+        n.trend=now ? 1 : before ? .65 : .54;
+        n.targetSize*=now?1+.1*min(3,now):.82;
+      }
+    }
     if(!n.size||reduce.matches||paused||life)n.size=n.targetSize;
   }
   if(!life)resetForces(visible,shownLinks,reduce.matches||paused);
-  $('#counts').textContent=visible.length+' records  /  '+shownLinks.length+' links';
+  updateTrends();
+  $('#counts').textContent=visible.length+(life?' records':' entities')+'  /  '+shownLinks.length+' links';
   const empty=$('#firstMatch');
   empty.hidden=visible.length>0||!steps.length;
   if(!empty.hidden)empty.textContent='Jump to the first milestone · '+friendlyDate(stops[steps[0]].id)+' →';
@@ -143,6 +153,7 @@ function updateSnapshot(date){
 }
 function setupNetwork(){
   fillOptions($('#lens'),Object.keys(lenses).map(k=>[k,k]));
+  $('#lens').options[0].textContent='All entities';
   $('#lens').onchange=e=>{dismiss();setLens(e.target.value);};
   $('#key').innerHTML=Object.entries({Agents:'Agent',Models:'Model',Benchmarks:'Benchmark',Papers:'Paper',Retirements:'Exit'}).map(([key,k])=>
     '<button data-filter="'+key+'" style="--tone:'+palette[k]+'">'+key+'</button>').join('');
@@ -150,6 +161,26 @@ function setupNetwork(){
   setLens('All records');
 }
 
+function neighborsOf(id){
+  return new Set(shownLinks.flatMap(([a,b])=>a.id===id?[b.id]:b.id===id?[a.id]:[]));
+}
+function updateTrends(){
+  const eligible=visible.filter(n=>n.key&&n.activity);
+  const lead=eligible.filter(n=>n.activity.now).sort((a,b)=>b.activity.now-a.activity.now||b.rank-a.rank)[0];
+  const change=n=>n.activity.now-n.activity.before;
+  const fading=eligible.filter(n=>n!==lead&&change(n)<0).sort((a,b)=>change(a)-change(b))[0];
+  $('#trends').hidden=life||retirements||(!lead&&!fading);
+  for(const [key,n] of [['leading',lead],['fading',fading]]){
+    const button=$('#'+key);
+    button.hidden=!n;
+    if(!n)continue;
+    button.dataset.id=n.id;
+    const {now,before}=n.activity;
+    button.title=title(n.id)+' · '+before+' → '+now+' new links in consecutive 12-month periods, excluding notices and retirements';
+    playbackText(button.querySelector('b'),n.text);
+    button.querySelector('small').textContent=before+' → '+now;
+  }
+}
 function project(dt){
   if(!life&&!active&&!drag&&!paused&&!reduce.matches&&(!hover||cinema)){
     advanceForces(dt);
@@ -157,9 +188,9 @@ function project(dt){
     layoutChanged=true;
   }
   const ca=cos(yaw),sa=sin(yaw),cb=cos(pitch),sb=sin(pitch);
-  const f=active&&byId[active],focus=Boolean(f);
+  const f=active&&byId[active].show&&byId[active],focus=Boolean(f);
   if(lastActive!==active){
-    adjacent=new Set(f?relations[active].map(e=>e.id).filter(id=>byId[id].show):[]);
+    adjacent=f?neighborsOf(active):new Set();
     lastActive=active;layoutChanged=true;
   }
   const ease=reduce.matches?1:1-Math.exp(-dt*6.4);
@@ -218,7 +249,7 @@ function project(dt){
     n.size=mix(n.size,n.targetSize,ease);
     n.r=(n===f?Math.max(17,n.size):n.near?Math.max(6,n.size*.7):n.size)*n.depth*(mobile?(focus||life?.8:.61):1)*sqrt(camera.z);
     if(!focus&&!life)n.alpha*=.08+.92*n.front**1.45;
-    if(n.logo&&!focus)n.r=max(n.r,mobile?6:8);
+    if(n.logo&&(!focus||n.near))n.r=max(n.r,mobile?8:11);
     n.alpha*=n.arrival*filmFade;n.r*=.3+.7*n.arrival;
     if(!focus&&visible.length<100)n.r*=1+.8*(1-visible.length/100);
   }
@@ -260,18 +291,18 @@ function drawGraph(amount){
   const target=hover||active;
   const clock=reduce.matches?0:t;
   const selected=target?byId[target]:null;
-  const neighbors=hover&&!active?new Set(relations[hover].map(e=>e.id)):null;
+  const neighbors=hover&&!active?neighborsOf(hover):null;
   let index=0;
 
   ctx.lineCap='round';
-  for(const [a,b] of shownLinks){
+  for(const [a,b,record] of shownLinks){
     const seed=++index*1.618034;
-    const hot=target===a.id||target===b.id||(!target&&(highlight.has(a.id)||highlight.has(b.id)));
+    const hot=target===a.id||target===b.id||(!target&&(highlight.has(record)||life&&(highlight.has(a.id)||highlight.has(b.id))));
     if(active&&!hot)continue;
     const opacity=amount*filmFade*Math.min(a.arrival,b.arrival)*(hot?1:.14+.8*min(a.front,b.front));
     ctx.globalAlpha=opacity*(hot?.86:target?.09:visible.length<80?.52:a.key&&b.key?.24:.16);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle=hot?(selected?.color||palette.Focus):palette.Line;
+    ctx.strokeStyle=hot?(selected?.color||palette.Focus):!life&&isExit(record)?palette.Exit:palette.Line;
     ctx.lineWidth=hot?1.65:.78;ctx.stroke();
     if(!hot&&(target||(!life&&index%9)))continue;
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
@@ -286,7 +317,7 @@ function drawGraph(amount){
     ctx.beginPath();ctx.moveTo(x-dx*k,y-dy*k);ctx.lineTo(x,y);ctx.stroke();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,hot?2.4:1.35,0,TAU);ctx.fill();
   }
-  const score=n=>n.id===target?-600:n.id===active?-550:n.near?-400+n.priority:highlight.has(n.id)?-300:n.priorityView;
+  const score=n=>n.id===target?-600:n.id===active?-550:n.near?-400+n.priority:highlight.has(n.id)?-300:n.activity?.now?-200-n.activity.now:n.priorityView;
   const sorted=[...visible].sort((a,b)=>score(a)-score(b)||b.front-a.front);
   // Draw the selected node last, above its neighborhood.
   for(let i=sorted.length-1;i>=0;i--){

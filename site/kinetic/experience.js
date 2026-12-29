@@ -21,6 +21,7 @@ $('#lesson').onclick=e=>{if(e.target===$('#lesson'))$('#lesson').close();};
 function resize(){
   layoutChanged=true;
   w=stage.clientWidth;h=stage.clientHeight;mobile=compact.matches&&h>540;
+  if(active)showConnections(active);
   graphTop=mobile?(h>640?181:141):h<541?88:Math.max(154,h*.11+78);
   graphBottom=$('#evolution').offsetTop-(h<=540?10:53);
   scrollSpan=$('.scrollTrack>div').offsetHeight;
@@ -74,7 +75,7 @@ function frame(now){
   }
   particles.paint({w,h,dpr,mobile,t,dt,progress,mouse,center,radius,nodes});
   ctx.clearRect(0,0,w,h);
-  if(progress>1.4)drawGraph(smooth((progress-1.4)/.6));
+  if(progress>1.4&&$('#connections').hidden)drawGraph(smooth((progress-1.4)/.6));
   requestAnimationFrame(frame);
 }
 function formLabel(){
@@ -139,6 +140,7 @@ minus.onclick=()=>{magnify=max(magnify/1.4,.58);if(magnify<=1)panX=panY=0;};
 reset.onclick=()=>{dismiss();resetCamera();};
 function dismiss(){
   if(!active)return;
+  showConnections(null);
   panel.inert=true;stack=[];active=null;hover=null;
   if(lastFocus)lastFocus.focus({preventScroll:true});
 }
@@ -153,7 +155,8 @@ function read(id,back=false){
   active=id;hover=null;
   if(searchBox.open)searchBox.close();
   if($('#lesson').open)$('#lesson').close();
-  if(!byId[id].show)setLens('All records');
+  if(!byId[id].show&&!currentEdges.some(e=>e.record===id))setLens('All records');
+  showConnections(id);
   $('#history').style.visibility=stack.length?'visible':'hidden';
   const affiliations=paperAffiliations[id];
   const mark=entityMarks[id];
@@ -174,7 +177,8 @@ function read(id,back=false){
     ${affiliations?`<div class="affiliations"><h3>University affiliations</h3>
       ${affiliations.schools.map(s=>'<button class="school">'+s+'</button>').join('')}
       <a href="${affiliations.source}" target="_blank" rel="noopener noreferrer">Author list · p. 1 ↗</a></div>`:''}
-    <dl>${data}<dt>PageRank</dt><dd>${(byId[id].rank*visible.length).toFixed(2)}× the average of ${visible.length} visible records</dd></dl>
+    <dl>${data}${byId[id].show?'<dt>PageRank</dt><dd>'+(byId[id].rank*visible.length).toFixed(2)+'× the visible average</dd>':''}
+    ${byId[id].activity?'<dt>New links</dt><dd>'+byId[id].activity.before+' → '+byId[id].activity.now+' · Previous vs latest 12 months, excluding notices and retirements</dd>':''}</dl>
     ${chapter!==2?`<button class="primary" id="fly">${icon('net')} Locate in graph</button>`:''}
     ${collection.includes(id)?'<button id="snapshot">View graph at '+friendlyDate(id)+' →</button>':''}
     <a class="wiki-link" href="../#record/${id}">Read encyclopedia entry →</a>

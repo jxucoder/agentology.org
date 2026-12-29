@@ -453,7 +453,7 @@ select:hover{border-color:var(--acid)}
   .lenses select{max-width:39vw}
 }
 
-.org-mark{width:32px;height:32px;object-fit:contain;padding:4px;background:var(--atlas-event);border-radius:50%;vertical-align:middle;margin-right:10px}
+.org-mark{width:42px;height:42px;object-fit:contain;padding:4px;background:var(--atlas-event);border-radius:50%;vertical-align:middle;margin-right:10px}
 .affiliations{margin-bottom:18px}
 .affiliations .school{display:block;text-align:left;color:var(--atlas-paper);padding:5px 0;line-height:1.35}
 .affiliations .school:hover{text-decoration:underline}
@@ -461,3 +461,49 @@ select:hover{border-color:var(--acid)}
 #key button[data-filter="Models"]:before{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 #filmYear>span,#milestone>span,#asOf{position:relative}
 .outgoing{position:absolute;inset:0;pointer-events:none;white-space:nowrap}
+
+#trends{position:absolute;bottom:calc(var(--dock) + 90px);left:var(--pad);width:min(245px,22vw);font-size:12px}
+#trends>div{color:var(--muted);margin-bottom:7px}
+#trends button{width:100%;justify-content:start;padding:6px 0;text-align:left}
+#trends b{position:relative;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trends small{margin-left:auto;font-size:12px;white-space:nowrap}
+#leading>span{color:var(--acid)}
+#fading>span{color:var(--atlas-exit)}
+#trends button[hidden],.reading #trends{display:none}
+#connections{position:absolute;inset:var(--top) min(435px,40%) 0 0;padding:0 3vw 3vh;display:grid;grid-template-rows:auto 1fr auto;pointer-events:auto;background:radial-gradient(ellipse at 15% 50%,#153231dd,var(--base) 75%)}
+#connections[hidden]{display:none}
+.edge-tabs,.edge-pages{display:flex;align-items:center;justify-content:center;gap:20px;font-size:13px;color:var(--muted)}
+.edge-tabs button,.edge-pages button{padding:7px 0}
+.edge-tabs [aria-pressed=true]{color:var(--acid)}
+#connections button:disabled{opacity:.45;cursor:default}
+.fan{position:relative;min-height:0}
+.hub,.edge-row{position:absolute;top:50%;transform:translateY(-50%)}
+.hub{left:0;width:23%;flex-direction:column;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+.hub span,.endpoint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.hub img,.endpoint img{background:#edf3f4;border-radius:50%;object-fit:contain;padding:9%;width:clamp(56px,6vw,90px);aspect-ratio:1;box-shadow:0 0 0 3px #ffffff40,0 0 32px #79b5ff4a}
+.hub i,.endpoint i{width:22px;height:22px;border-radius:50%;background:var(--edge);display:inline-block}
+.branches{position:absolute;left:21%;width:41%;height:100%;top:0;stroke-width:1.2;opacity:.65}
+.edge-row{left:31%;right:0;display:grid;grid-template-columns:45% 55%;align-items:center}
+.edge-verb{justify-self:center;background:var(--base);padding:3px 10px;color:var(--edge);font-size:13px;display:block;line-height:1.3}
+.edge-verb small{display:block;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.endpoint{font-size:14px;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+.endpoint img,.endpoint i{width:18px;height:18px;margin-right:7px;padding:0;vertical-align:middle}
+.endpoint img{padding:2px}
+.hub i.Model,.endpoint i.Model{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.edge-verb:hover,.endpoint:hover{text-decoration:underline}
+@media(max-width:1000px),(max-height:700px){#trends{display:none}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+  #connections{right:0;bottom:55dvh;padding:0 4vw 4px}
+  .edge-tabs,.edge-pages{gap:14px;font-size:11px}
+  .edge-tabs button,.edge-pages button{padding:4px 0}
+  .hub,.endpoint{font-size:12px}
+  .edge-verb,.edge-verb small{font-size:10px;padding:1px 0}
+  .endpoint i,.endpoint img{width:12px;height:12px;margin-right:4px}
+}
+@media(max-height:540px){#connections{bottom:0;right:min(435px,40%);padding:0 2vw}}
+@media(max-width:740px) and (min-height:720px){
+  #trends:not([hidden]){display:flex;gap:10px;left:var(--pad);top:calc(var(--top) + 103px);bottom:auto;width:90vw}
+  .reading #trends:not([hidden]),#trends small{display:none}
+  #trends>div{position:absolute;top:26px;font-size:10px}
+  #trends button{max-width:48%;width:auto;font-size:11px;gap:4px}
+}
