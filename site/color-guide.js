@@ -14,7 +14,7 @@ const ColorGuide=(()=>{
   }
   function markup(){
     return `<div class="palette-page">
-      <p class="lead">Evergreen marks links and controls. In the simulations, the agent in ink blue decides what happens next. Workers share a sage uniform. Each holds a sheet showing its task.</p>
+      <p class="lead">Deep blue marks links and controls. In the simulations, the agent in ink blue decides what happens next. Workers share a sage uniform. Each holds a sheet showing its task.</p>
       <div class="paint-actions"><label>Copy as <select id="copyMode"><option value="hex">Hex value</option><option value="token">CSS variable</option></select></label>
       <small>Choose any swatch to copy it.</small></div>
       <h2>Simulation roles</h2>
@@ -32,7 +32,7 @@ const ColorGuide=(()=>{
       <p>Use a named status to distinguish a worker’s role from the outcome of its work. When a test fails, a red cross appears on the worker’s sheet.</p>
       <div class="paint-status">${[['success','✓  Passed'],['warning','!  Review needed'],['error','×  Failed']].map(([k,label])=>`<div style="color:var(--${k});background:var(--${k}-bg);border-color:var(--${k}-line)">${swatch(k,label)}<small data-contrast="${k} ${k}-bg"></small></div>`).join('')}</div>
       <h2>Knowledge graph</h2>
-      <p>The <a href="kinetic/?v=6#graph">dark graph</a> uses lighter colors to distinguish types of records. Citron marks the current focus and playback controls.</p>
+      <p>The <a href="#graph">dark graph</a> uses lighter colors to distinguish types of records. Ice blue marks the current focus and playback controls.</p>
       <div class="paint-grid night">${graph.map(k=>swatch('atlas-'+k,k==='exit'?'Retirement':k[0].toUpperCase()+k.slice(1))).join('')}</div>
       <p class="muted">All swatches read directly from <a href="colors.css">colors.css</a>. Colors on the rendered models vary with lighting.</p>
     </div>`;

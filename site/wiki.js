@@ -29,12 +29,12 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const topics=Object.fromEntries(patterns.map(p=>[p.id,p]));
 const agentIDs=Object.keys(profiles).sort((a,b)=>title(a).localeCompare(title(b)));
 const pages={home:'Main page',start:'Getting started',patterns:'Agent patterns',emerging:'Emerging agents',agents:'Agent directory',compare:'Compare agents',
-  parameters:'Model parameters',scaling:'Scaling laws',benchmarks:'Benchmarks',graveyard:'Graveyard',timeline:'Timeline',archive:'All records',about:'About Agentology',saved:'Reading list','color-system':'Color system'};
+  parameters:'Model parameters',scaling:'Scaling laws',benchmarks:'Benchmarks',graph:'Knowledge graph',graveyard:'Graveyard',timeline:'Timeline',archive:'All records',about:'About Agentology',saved:'Reading list','color-system':'Color system'};
 const groups=[
   ['',['home','start']],
   ['Learn',['patterns','emerging','agents','compare']],
   ['Data',['parameters','scaling','benchmarks']],
-  ['Archive',['graveyard','timeline','graph','archive']],
+  ['Archive',['graveyard','graph']],
   ['',['about']]
 ];
 const names={start:'book',emerging:'layers',about:'info'};
@@ -73,8 +73,7 @@ for(const [key,options,initial] of [['sizes',['small','standard','large'],'stand
   buttons.forEach((b,i)=>b.onclick=()=>{choose(options[i]);store(key,options[i]);});
   choose(load(key,initial));
 }
-$('#sidebar').innerHTML=groups.map(([name,items])=>`<div>${name?'<strong>'+name+'</strong>':''}${items.map(id=>id==='graph'?
-  '<a href="kinetic/?v=4#graph">'+icon(id)+'Knowledge graph '+icon('out')+'</a>':
+$('#sidebar').innerHTML=groups.map(([name,items])=>`<div>${name?'<strong>'+name+'</strong>':''}${items.map(id=>
   `<a data-nav="${id}" href="#${id}">${icon(names[id]||id)}${pages[id]}</a>`).join('')}</div>`).join('');
 $('#search').innerHTML=icon('search')+'<span>Search Agentology</span><kbd>⌘ K</kbd>';
 $('#random').innerHTML=icon('random')+'<span>Random article</span>';
@@ -148,7 +147,7 @@ function home(){
   const lead=`<div class="intro"><div><h1>The AI agent encyclopedia</h1>
     <p>Learn how ${link('agent','AI agents')} work, compare ${link('compare',agentIDs.length+' agents')}, and explore the ${link('patterns','design patterns')} behind them through interactive examples.</p>
     ${more('start','Start learning')}</div>
-    <img src="assets/specimen.jpg" alt="A mechanical hummingbird drawn as a natural history specimen" width="1536" height="1024"></div>`;
+    <canvas aria-hidden="true"></canvas><button class="motion"></button></div>`;
   const list=picks.map(([id,s])=>`<a href="#${id}" class="pick">${sketch(id)}<div><b>${escape(topics[id].title)}</b>${FlowLab.supports(id)?'<small class="flow-mark">'+icon('play')+'3D demo</small>':''}<span>${s}</span></div>${icon('next')}</a>`).join('');
   const spotlight=`<div class="spotlight"><a class="plated" href="#record/claudius" aria-label="Read about Claudius"></a>
     <h3>${rec('claudius','Claudius, the AI shopkeeper')}</h3>
@@ -345,8 +344,8 @@ function record(id){
     ${profile?`<h2>What to look for</h2><p><strong>Task</strong> · ${profile.task}.</p><p>${profile.question}</p><p>Related lesson · ${link(profile.guide)}</p>`:''}
     ${fields?'<dl class="facts">'+fields+'</dl>':''}
     ${affiliation?`<h2>University affiliations</h2><p>${affiliation.schools.map(escape).join(' · ')}</p><p>${ext(affiliation.source,'Author list · p. 1')}</p>`:''}
-    <p class="graph-link"><a href="kinetic/?v=4#record/${id}">${icon('graph')} Locate in graph ${icon('out')}</a>
-    ${collection.includes(id)?`<a href="kinetic/?v=4#at/${id}">Replay from this date ${icon('out')}</a>`:''}</p>
+    <p class="graph-link"><a href="#graph/${id}">${icon('graph')} Locate in graph</a>
+    ${collection.includes(id)?`<a href="#graph/at/${id}">Replay from this date</a>`:''}</p>
     ${events.length?'<h2>In the archive</h2>'+events.map(e=>row(entries.get('record/'+e),friendlyDate(e))).join(''):''}
     ${links.length?'<h2>Related records</h2>'+links.map(e=>row(entries.get('record/'+e.id))).join(''):''}
     ${src.length?'<h2>Sources</h2><ol>'+src.map(i=>'<li>'+ext(records[i].url[0],title(i))+' <span class="muted">'+sourceLabel(i)+'</span></li>').join('')+'</ol>':''}`;
@@ -358,7 +357,7 @@ function about(){
   <p>Dates with limited precision retain their original year or month. Records accumulate from their first documented appearance. A retirement applies only to the named channel or version. Coverage is curated and updated by hand.</p>
   <h2>What a link means</h2>
   <p>Related lessons explain nearby concepts. A link to a case invites comparison. To establish how a system was built, check the evidence for that system and version. The interactive examples illustrate decisions and cannot establish a product’s performance.</p>
-  <h2>Data and methods</h2><p>The archive stores events, roles, claims and sources separately. Explore the <a href="kinetic/?v=4#graph">knowledge graph</a> or download the underlying RDF files.</p>
+  <h2>Data and methods</h2><p>The archive stores events, roles, claims and sources separately. Explore the <a href="#graph">knowledge graph</a> or download the underlying RDF files.</p>
   <ul><li><a href="ontology/core.ttl" download>Ontology</a></li><li><a href="ontology/lessons.nt" download>Lesson concepts (SKOS)</a></li><li><a href="ontology/examples.ttl" download>Case studies</a></li><li><a href="ontology/history.ttl" download>Historical records</a></li></ul>
   <p>Reading lists and display preferences are saved in this browser. See the ${link('color-system','color system')} for the role, status and graph legends.</p>`;
 }
@@ -378,6 +377,50 @@ function syncSave(){
     store('saved',[...saved]);syncSave();notice(has?'Removed from reading list':'Added to reading list');
   };
 }
+function mountIntro(intro){
+  const canvas=intro.querySelector('canvas'),button=intro.querySelector('button.motion');
+  const field=createField(canvas,true),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const mouse={x:-1e4,y:-1e4,nx:0,ny:0,power:0};
+  let paused=reduce.matches,visible=true,frame,last=0,t=0;
+  function draw(now){
+    const dt=last?Math.min(.07,(now-last)/1000):0;
+    if(dt>0&&dt<.033){frame=requestAnimationFrame(draw);return;}
+    last=now;
+    t+=dt;
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
+    const radius=Math.min(w*.235,h*.49),center={x:w*.77,y:h*.5};
+    field.paint({w,h,dpr,t,dt,progress:0,mouse,center,radius});
+    if(!paused&&visible)frame=requestAnimationFrame(draw);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    last=0;
+    button.innerHTML=icon(paused?'play':'pause');
+    button.setAttribute('aria-label',paused?'Play animation':'Pause animation');
+    if(visible)frame=requestAnimationFrame(draw);
+  }
+  const resize=new ResizeObserver(()=>{
+    const dpr=Math.min(devicePixelRatio,2);
+    canvas.width=Math.round(canvas.clientWidth*dpr);
+    canvas.height=Math.round(canvas.clientHeight*dpr);
+    sync();
+  });
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
+  observer.observe(intro);resize.observe(canvas);
+  button.onclick=()=>{paused=!paused;sync();};
+  intro.onpointermove=e=>{
+    const box=canvas.getBoundingClientRect();
+    mouse.x=e.clientX-box.left;mouse.y=e.clientY-box.top;mouse.power=1;
+  };
+  intro.onpointerleave=()=>{mouse.power=0;};
+  function preference(){paused=reduce.matches;sync();}
+  reduce.addEventListener('change',preference);
+  return ()=>{
+    cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();
+    reduce.removeEventListener('change',preference);
+    canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();
+  };
+}
 function render(){
   disposeLab?.();disposeLab=null;
   clearTimeout(timer);toggleMenu(false);finder.close();
@@ -385,7 +428,7 @@ function render(){
   const [key,arg,arg2]=current.split('/');
   const topic=Object.hasOwn(topics,key)?topics[key]:null;
   const node=key==='record'&&ids.includes(arg);
-  if(key==='graph'){location.replace('kinetic/?v=4#'+(ids.includes(arg)?'record/'+arg:'graph'));return;}
+  main.classList.toggle('graph-view',key==='graph');
   if(!node&&!topic&&!Object.hasOwn(pages,key)){location.replace('#home');return;}
   const name=node?title(arg):topic?topic.title:pages[key];
   const category=node?type(arg):topic?topic.group:'';
@@ -393,7 +436,17 @@ function render(){
   $$('#sidebar a').forEach(a=>{if(a.dataset.nav===parent)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=key==='home'?'Agentology — The AI agent encyclopedia':name+' — Agentology';
   let content,bind;
-  if(key==='home')main.innerHTML=home();
+  if(key==='graph'){
+    let target='graph';
+    if(ids.includes(arg))target='record/'+arg;
+    else if(arg==='at'&&ids.includes(arg2))target='at/'+arg2;
+    else if(['evolution','gpt-4'].includes(arg))target=arg;
+    main.innerHTML=`<iframe src="kinetic/?embed=1&v=9#${target}" title="Knowledge graph" allowfullscreen></iframe>`;
+  }
+  else if(key==='home'){
+    main.innerHTML=home();
+    disposeLab=mountIntro($('.intro'));
+  }
   else{
     if(topic){content=topicPage(topic);bind=()=>bindTopic(topic);}
     else if(node)content=record(arg);
@@ -416,7 +469,7 @@ function render(){
       $$('#outline button').forEach((b,i)=>b.onclick=()=>sections[i].scrollIntoView({block:'start'}));
     }
   }
-  main.insertAdjacentHTML('beforeend',`<footer><span>${link('about')} · ${link('color-system')}</span><span>${link('archive',ids.length+' records')} · ${link('timeline',collection.length+' milestones')}</span></footer>`);
+  if(key!=='graph')main.insertAdjacentHTML('beforeend',`<footer><span>${link('about')} · ${link('color-system')}</span><span>${link('archive','All records ('+ids.length+')')} · ${link('timeline',collection.length+' milestones')}</span></footer>`);
   window.scrollTo(0,0);
   main.focus({preventScroll:true});
 }

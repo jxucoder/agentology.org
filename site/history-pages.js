@@ -14,7 +14,7 @@ function historyPage(id){
         `${link('event_gpt4end_gptFour_20250430','GPT-4 left ChatGPT')} in April 2025. Developers using the API had several different deadlines. The <a href="#graveyard">graveyard</a> explains how one name can have four retirement dates.`]
     ];
     return `<p>In 1966, ${link('event_eliza_elizaBot_1966','ELIZA')} answered messages while researchers at SRI began teaching ${link('event_shakey_shakeyBot_1966','Shakey')} to move through a room. What happened when machines could both understand instructions and act on them?</p>
-      <p><a href="kinetic/?v=3#evolution">Watch the graph grow from 1966</a> · <a href="kinetic/?v=3#graph">Explore the full graph</a></p>
+      <p><a href="#graph/evolution">Watch the graph grow from 1966</a> · <a href="#graph">Explore the full graph</a></p>
       <h2>Questions from the archive</h2>
       <div class="hp-stories">${stories.map(([question,answer])=>`<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}</div>
       <h2>Milestones</h2>
@@ -40,7 +40,7 @@ function historyPage(id){
           <time datetime="${when(key)}">${friendlyDate(key)}</time></a>`).join('')}
       </figure>
       <p>${link('event_gpt4end_gptFour_20250410','OpenAI’s April notice')} covered ChatGPT, where GPT-4o took over. The 32K versions, a dated snapshot and the general API name each had their own deadlines. To reproduce an old agent run, look for the exact model ID and the service that hosted it.</p>
-      <p class="muted hp-note">Sources · <a href="${records.source_gpt4end.url[0]}">ChatGPT release notes</a> · <a href="${records.source_deprecated.url[0]}">OpenAI API deprecations</a> · <a href="kinetic/?v=3#gpt-4">GPT-4 lifecycle graph</a></p>
+      <p class="muted hp-note">Sources · <a href="${records.source_gpt4end.url[0]}">ChatGPT release notes</a> · <a href="${records.source_deprecated.url[0]}">OpenAI API deprecations</a> · <a href="#graph/gpt-4">GPT-4 lifecycle graph</a></p>
       <h2>Retirements and notices</h2>
       <p class="muted hp-note">A notice announces a change. A retirement marks the end of access through the named channel. For managed agents, the date applies to the agent version on that service. The underlying model may still be available. Check the linked provider records for current availability.</p>`;
   };

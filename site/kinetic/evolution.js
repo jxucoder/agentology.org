@@ -82,7 +82,7 @@ function playHistory(){
 }
 function advanceHistory(now){
   if(!playing)return;
-  if(chapter!==2||active||searchBox.open||$('#lesson').open){stopHistory();return;}
+  if(active||searchBox.open){stopHistory();return;}
   if(cinema){advanceFilm(now);return;}
   if(now<deadline)return;
   seek(steps.find(i=>i>position)??endIndex);
@@ -185,16 +185,6 @@ function setupEvolution(){
   $('#prevEvent').onclick=()=>jump(steps.findLast(i=>i<position)??0);
   $('#nextEvent').onclick=()=>jump(steps.find(i=>i>position)??endIndex);
   $('#firstMatch').onclick=()=>jump(steps[0]);
-  $('#watch').onclick=()=>{
-    const first=$('#dates button')?.dataset.id;
-    menu(false);dismiss();
-    window.scrollTo({top:2*scrollSpan,behavior:'instant'});
-    progress=2;
-    const key=$('#periodType').value;
-    setLens(key==='GPT-4 lifecycle'?key:'All records');
-    jump(key==='Highlights'||!first?0:atDate(when(first),first));
-    playHistory();
-  };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHistory();});
   stopHistory();
 }

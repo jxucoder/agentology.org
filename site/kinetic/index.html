@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#071311">
-  <title>Agentology — The natural history of artificial agents</title>
+  <meta name="theme-color" content="#07162e">
+  <title>Knowledge graph · Agentology</title>
   <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="../colors.css">
+  <link rel="stylesheet" href="../colors.css?v=9">
   <script defer src="../colors.js"></script>
-  <link rel="stylesheet" href="design.css?v=6">
+  <link rel="stylesheet" href="design.css?v=9">
   <script defer src="records.js"></script>
   <script defer src="../catalog.js"></script>
   <script defer src="particles.js"></script>
   <script defer src="coordinates.js"></script>
-  <script defer src="explore.js"></script>
-  <script defer src="evolution.js?v=3"></script>
+  <script defer src="explore.js?v=3"></script>
+  <script defer src="evolution.js?v=5"></script>
   <script defer src="marks.js?v=2"></script>
   <script defer src="affiliations.js"></script>
   <script defer src="forces.min.js?v=2"></script>
   <script defer src="physics.js?v=3"></script>
   <script defer src="relationships.js"></script>
   <script defer src="network.js?v=11"></script>
-  <script defer src="experience.js?v=5"></script>
+  <script defer src="experience.js?v=7"></script>
 </head>
 <body>
   <svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,51 +36,15 @@
     <symbol id="fit" viewBox="0 0 24 24"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></symbol>
     <symbol id="net" viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="11" cy="5" r="3"/><circle cx="19" cy="16" r="3"/><path d="m6 14 4-6m3 0 4 5m-9 4 8-1"/></symbol>
   </svg>
-  <div class="scrollTrack" aria-hidden="true"><div></div><div></div><div></div></div>
   <div id="stage">
     <canvas id="field" aria-hidden="true"></canvas>
     <canvas id="edges" aria-hidden="true"></canvas>
     <header>
       <a class="brand" href="../#home" title="Back to encyclopedia"><img src="../assets/agentology/agentology-lockup-dark.svg" width="178" height="34" alt="Agentology"></a>
-      <nav aria-label="Chapters">
-        <button data-to="0">Overview</button>
-        <button data-to="1">Timeline</button>
-        <button data-to="2">Knowledge graph</button>
-        <button id="learn">Learn</button>
-      </nav>
+      <nav aria-label="Graph"><button aria-current="true" id="graphHome">Knowledge graph</button></nav>
       <button class="find" aria-label="Search archive"><svg><use href="#search"/></svg><span>Search archive</span><kbd>⌘ K</kbd></button>
-      <button id="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M2 9h20M2 15h20"/></svg></button>
     </header>
     <main>
-      <section id="intro" aria-label="Overview">
-        <div class="introText">
-          <div class="eyebrow"><i></i>Open research archive</div>
-          <h1>The natural history<br>of <em>artificial agents.</em></h1>
-          <p>Trace the evolution of AI agents through the events,<br class="wide"> behaviors, and evidence they leave behind.</p>
-          <div class="actions">
-            <button class="primary" data-to="1">Explore timeline <svg class="down"><use href="#arrow"/></svg></button>
-            <button data-to="2"><svg><use href="#net"/></svg>View graph</button>
-          </div>
-        </div>
-        <div class="formSwitch">
-          <button id="previousForm" class="round" aria-label="Previous particle form"><svg class="back"><use href="#arrow"/></svg></button>
-          <span id="figure" aria-live="polite"></span>
-          <button id="nextForm" class="round" aria-label="Next particle form"><svg><use href="#arrow"/></svg></button>
-        </div>
-      </section>
-      <section id="timeline" aria-label="Timeline" inert>
-        <div class="heading"><div class="eyebrow"><i></i>1966 – 2026 &nbsp; / &nbsp; Timeline</div>
-          <h2>Archive timeline</h2>
-        </div>
-        <div class="timeControls">
-          <select id="periodType" aria-label="Timeline collection"></select>
-          <select id="company" aria-label="Organization"></select>
-          <select id="era" aria-label="Year"></select>
-        </div>
-        <div id="dates"></div>
-        <button id="watch"><svg><use href="#play"/></svg>Play in graph</button>
-        <div id="pager"><button class="round" aria-label="Previous three records"><svg class="back"><use href="#arrow"/></svg></button><span class="micro"></span><button class="round" aria-label="Next three records"><svg><use href="#arrow"/></svg></button></div>
-      </section>
       <section id="graph" aria-label="Knowledge graph" inert>
         <div class="heading"><div class="eyebrow"><i></i><span id="counts"></span></div><h2>Knowledge graph</h2><p>Drag to rotate · Select a node to inspect</p></div>
         <div id="trends" hidden>
@@ -91,7 +55,7 @@
         <div id="connections" hidden></div>
         <div id="filmYear" aria-hidden="true"><span></span></div>
         <div id="key" aria-label="Filter by record type"></div>
-        <div class="lenses"><select id="lens" aria-label="Graph collection"></select><button id="lessonLink">Learn with GPT-4 <svg><use href="#arrow"/></svg></button></div>
+        <div class="lenses"><select id="lens" aria-label="Graph collection"></select></div>
         <div id="zoom">
           <button class="round" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
           <button class="round" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
@@ -120,18 +84,12 @@
       </section>
     </main>
     <footer>
-      <div id="progress"><b>01</b><div id="line"><div></div></div>03</div>
-      <button id="hint"><svg class="down"><use href="#arrow"/></svg><span>Scroll to explore</span></button>
       <button id="motion" class="round" aria-label="Pause motion"></button>
     </footer>
     <dialog id="searchBox" aria-label="Search archive">
       <div class="input"><svg><use href="#search"/></svg><input type="search" placeholder="Search the archive" aria-label="Search by name or keyword"><button aria-label="Close search" class="dismiss"><svg><use href="#close"/></svg></button></div>
       <div id="categories"></div>
       <div id="results"></div>
-    </dialog>
-    <dialog id="lesson" aria-label="Interactive lessons">
-      <div class="rail"><div class="eyebrow"><i></i>Learn from the archive</div><button class="round dismiss" aria-label="Close lesson"><svg><use href="#close"/></svg></button></div>
-      <div id="exercise"></div>
     </dialog>
     <aside id="record" aria-label="Archive record" inert>
       <div class="rail"><button id="history"><svg class="back"><use href="#arrow"/></svg> Back</button>

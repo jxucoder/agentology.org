@@ -2,13 +2,13 @@
    Keep source colors as six-digit hex so canvas and the contrast guide agree. */
 :root {
   --white:#ffffff;
-  --slate-25:#f5f8f7; --slate-50:#ebf1f1; --slate-100:#dce4e1;
-  --slate-200:#c5d2cf; --slate-300:#a7b8b6; --slate-400:#738583;
-  --slate-500:#617187; --slate-600:#526261; --slate-700:#344342;
-  --slate-900:#162524; --slate-950:#101113;
+  --slate-25:#f5f7fb; --slate-50:#ebf0f7; --slate-100:#dce3ed;
+  --slate-200:#c5d0df; --slate-300:#a7b5c9; --slate-400:#72839b;
+  --slate-500:#617187; --slate-600:#52627a; --slate-700:#324156;
+  --slate-900:#152337; --slate-950:#101113;
 
-  /* Evergreen belongs to the interface. Light data colors are for the dark graph. */
-  --pine-50:#e2f3ed; --pine-500:#13836d; --pine-700:#00614f; --pine-800:#003e34;
+  /* Deep blue belongs to the interface. Light data colors are for the dark graph. */
+  --navy-50:#e8effa; --navy-500:#406da0; --navy-700:#194577; --navy-800:#102e54;
   --blue-300:#79b5ff;
   --teal-300:#47dec5;
   --amber-50:#fff5dc; --amber-300:#ffc45b; --amber-500:#c97400; --amber-700:#894300;
@@ -17,13 +17,13 @@
   --red-50:#fff0ed; --red-300:#ff8074; --red-500:#d93840; --red-700:#a7202b;
 
   /* Reading surfaces, controls and typography */
-  --bg:var(--white); --soft:var(--slate-25); --wash:var(--pine-50);
+  --bg:var(--white); --soft:var(--slate-25); --wash:var(--navy-50);
   --ink:var(--slate-900); --body:var(--slate-700); --muted:var(--slate-600);
   --rule:var(--slate-100); --border:var(--slate-200); --divider:var(--slate-300);
-  --control:var(--slate-400); --accent:var(--pine-700); --accent-hover:var(--pine-800);
-  --on-accent:var(--white); --focus:var(--pine-500);
-  --overlay:#0d201f40; --popup-shadow:#0d201f20; --focus-halo:#13836d20;
-  --chart:var(--pine-500);
+  --control:var(--slate-400); --accent:var(--navy-700); --accent-hover:var(--navy-800);
+  --on-accent:var(--white); --focus:var(--navy-500);
+  --overlay:#0b1c3640; --popup-shadow:#0b1c3620; --focus-halo:#406da020;
+  --chart:var(--navy-500);
 
   /* Explicit outcomes always have a word or icon as well as a color. */
   --success:var(--green-700); --success-line:var(--green-500); --success-bg:var(--green-50);
@@ -42,17 +42,17 @@
   --stage-top:#fffefb; --stage-bottom:#f1f0e9;
   --wire:#b4b7af; --arrow:#69736e;
 
-  /* Lighter data colors on a dark, green-black canvas. Citron marks focus. */
-  --atlas-bg:#071311; --atlas-panel:#10211e; --atlas-ink:#f5faf7;
-  --atlas-muted:#adc3bd; --atlas-focus:#d2fa86;
+  /* Lighter data colors on a dark, deep blue canvas. Ice blue marks focus. */
+  --atlas-bg:#07162e; --atlas-panel:#102544; --atlas-ink:#f6f9ff;
+  --atlas-muted:#b3c4de; --atlas-focus:#a5d5ff;
   --atlas-agent:var(--blue-300); --atlas-model:var(--teal-300);
   --atlas-benchmark:var(--amber-300); --atlas-paper:var(--violet-300);
   --atlas-party:#ff9fd6; --atlas-topic:#a9def2; --atlas-event:var(--atlas-ink);
   --atlas-exit:var(--red-300); --atlas-notice:#ffe6af;
-  --atlas-record:#9fb3b4; --atlas-line:#9cbdb9;
+  --atlas-record:#a6b6ce; --atlas-line:#9db7d9;
 }
 :root[data-colors="paper"] {
-  --bg:#fbf8ef; --soft:#f3efe3; --wash:#e2eee4;
+  --bg:#fbf8ef; --soft:#f3efe3; --wash:#e6ebf3;
   --ink:#24261f; --body:#414439; --muted:#5e6052;
   --rule:#dedbce; --border:#cdc9b9; --divider:#b2b09f;
   --control:#737969;

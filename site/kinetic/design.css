@@ -470,7 +470,7 @@ select:hover{border-color:var(--acid)}
 #leading>span{color:var(--acid)}
 #fading>span{color:var(--atlas-exit)}
 #trends button[hidden],.reading #trends{display:none}
-#connections{position:absolute;inset:var(--top) min(435px,40%) 0 0;padding:0 3vw 3vh;display:grid;grid-template-rows:auto 1fr auto;pointer-events:auto;background:radial-gradient(ellipse at 15% 50%,#153231dd,var(--base) 75%)}
+#connections{position:absolute;inset:var(--top) min(435px,40%) 0 0;padding:0 3vw 3vh;display:grid;grid-template-rows:auto 1fr auto;pointer-events:auto;background:radial-gradient(ellipse at 15% 50%,#16345fdd,var(--base) 75%)}
 #connections[hidden]{display:none}
 .edge-tabs,.edge-pages{display:flex;align-items:center;justify-content:center;gap:20px;font-size:13px;color:var(--muted)}
 .edge-tabs button,.edge-pages button{padding:7px 0}
@@ -507,3 +507,12 @@ select:hover{border-color:var(--acid)}
   #trends>div{position:absolute;top:26px;font-size:10px}
   #trends button{max-width:48%;width:auto;font-size:11px;gap:4px}
 }
+header .find[hidden]{display:none}
+#stage:not(.atGraph) footer{justify-content:flex-end}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+  header nav{display:flex;position:static;background:none;width:auto;border:0;padding:0;margin:0 12px 0 20px}
+  header nav button{font-size:12px}
+  header .brand img{width:min(37vw,155px)}
+}
+.embedded header .brand,.embedded header nav{display:none}
+.embedded header{justify-content:flex-end}
