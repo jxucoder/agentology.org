@@ -31,19 +31,15 @@ const agentIDs=Object.keys(profiles).sort((a,b)=>title(a).localeCompare(title(b)
 const pages={home:'Main page',start:'Getting started',patterns:'Agent patterns',emerging:'Emerging agents',agents:'Agent directory',compare:'Compare agents',
   parameters:'Model parameters',scaling:'Scaling laws',benchmarks:'Benchmarks',graph:'Knowledge graph',graveyard:'Graveyard',timeline:'Timeline',archive:'All records',about:'About Agentology',saved:'Reading list','color-system':'Color system'};
 const groups=[
-  ['',['home','start']],
-  ['Learn',['patterns','emerging','agents','compare']],
+  ['',['home']],
+  ['Learn',['learn','101','labs','resources']],
+  ['Encyclopedia',['start','patterns','emerging','agents','compare']],
   ['Data',['parameters','scaling','benchmarks']],
   ['Archive',['graveyard','graph']],
+  ['Outreach',['kids','school','classroom']],
   ['',['about']]
 ];
-const names={start:'book',emerging:'layers',about:'info'};
-const library=[
-  ...patterns.map(p=>({path:p.id,name:p.title,label:p.group,key:[p.summary,...p.aliases].join(' ')})),
-  ...Object.entries(pages).map(([path,name])=>({path,name,label:'Encyclopedia',key:path})),
-  ...ids.map(id=>({path:'record/'+id,name:title(id),label:type(id),key:[blurb(id),when(id),paperAffiliations[id]?.schools,profiles[id]?.domain,records[id].credit,records[id].scope].join(' ')}))
-];
-const entries=new Map(library.map(item=>[item.path,item]));
+const names={learn:'layers','101':'book',labs:'play',resources:'archive',kids:'agents',school:'book',classroom:'agents',start:'book',emerging:'layers',about:'info'};
 const href=path=>'#'+escape(path);
 const link=(path,label=entries.get(path)?.name)=>`<a href="${href(path)}">${escape(label)}</a>`;
 const rec=(id,label)=>link('record/'+id,label);
@@ -62,6 +58,14 @@ function store(key,value){
   try{localStorage.setItem('agentology-'+key,JSON.stringify(value));}
   catch{notice('Changes will last for this session.');}
 }
+const study=createLearning({topics,checks,load,store,icon,escape,link,more,notice});
+Object.assign(pages,study.pages);
+const library=[
+  ...patterns.map(p=>({path:p.id,name:p.title,label:p.group,key:[p.summary,...p.aliases].join(' ')})),
+  ...Object.entries(pages).map(([path,name])=>({path,name,label:'Encyclopedia',key:path})),
+  ...ids.map(id=>({path:'record/'+id,name:title(id),label:type(id),key:[blurb(id),when(id),paperAffiliations[id]?.schools,profiles[id]?.domain,records[id].credit,records[id].scope].join(' ')}))
+];
+const entries=new Map(library.map(item=>[item.path,item]));
 const saved=new Set(load('saved',[]).filter(savedItem));
 for(const [key,options,initial] of [['sizes',['small','standard','large'],'standard'],['colors',['white','paper'],'white']]){
   const buttons=$$('#'+key+' button');
@@ -144,9 +148,9 @@ function home(){
     ['orchestrator-workers','Divide a task among agents and combine their results.'],
     ['reflection','Review a first attempt before trying again.']
   ];
-  const lead=`<div class="intro"><div><h1>The AI agent encyclopedia</h1>
-    <p>Learn how ${link('agent','AI agents')} work, compare ${link('compare',agentIDs.length+' agents')}, and explore the ${link('patterns','design patterns')} behind them through interactive examples.</p>
-    ${more('start','Start learning')}</div>
+  const lead=`<div class="intro"><div><h1>Understand AI agents.</h1>
+    <p>What makes an agent change its plan? Try a simulation or take a free course at your own pace.</p>
+    <div class="intro-links">${more(study.resume('101'),study.action('101')+' Agentology 101')} ${link('start','Explore the encyclopedia')}</div></div>
     <canvas aria-hidden="true"></canvas><button class="motion"></button></div>`;
   const list=picks.map(([id,s])=>`<a href="#${id}" class="pick">${sketch(id)}<div><b>${escape(topics[id].title)}</b>${FlowLab.supports(id)?'<small class="flow-mark">'+icon('play')+'3D demo</small>':''}<span>${s}</span></div>${icon('next')}</a>`).join('');
   const spotlight=`<div class="spotlight"><a class="plated" href="#record/claudius" aria-label="Read about Claudius"></a>
@@ -165,7 +169,7 @@ function home(){
     ['When did GPT-4 actually retire?','graveyard']
   ];
   const links=items=>items.map(([q,id])=>`<a class="prompt" href="#${id}">${q}${icon('next')}</a>`).join('');
-  return `<div class="home">${lead}<div class="columns">
+  return `<div class="home">${lead}${study.paths()}<div class="columns">
     <div>${container('Agent patterns',list,more('patterns','View all'))}
       ${container('Emerging agents',links(questions),more('emerging','View all'))}</div>
     <div>${container('Featured agent',spotlight,more('agents','Directory'))}
@@ -183,7 +187,7 @@ function syllabus(id){
     const rest=patterns.filter(p=>p.group===group&&!shown.has(p.id)).map(p=>p.id);
     return rest.length?'<h2>More lessons</h2>'+listing(rest):'';
   };
-  if(id==='start')return `<p class="lead">What turns a model’s answer into an action? Follow an agent from its first observation to the moment it needs your permission.</p>
+  if(id==='start')return `${more('101','Take the free introductory course')}<p class="lead">What turns a model’s answer into an action? Follow an agent from its first observation to the moment it needs your permission.</p>
     <h2>1. Learn the building blocks</h2>${curated(['agent','tool-use','memory'])}
     <h2>2. Trace a decision</h2>${curated(['react','plan-and-execute','human-in-the-loop'])}
     <h2>3. Test your understanding</h2>
@@ -208,7 +212,7 @@ function syllabus(id){
     <h2>Review the result</h2>${curated(['reflection','evaluator-optimizer','debate','human-in-the-loop'])}
     <h2>Beyond one run</h2><p>How do agents remember, initiate work and learn over time? ${link('emerging','Explore emerging agents')}.</p>${moreLessons()}`;
 }
-function topicPage(p){
+function topicPage(p,n){
   const {id,steps}=p;
   const animated=FlowLab.supports(id);
 
@@ -217,12 +221,13 @@ function topicPage(p){
     id==='rsi'?link('self-evolving','Compare RSI with self-evolution'):'';
   const cite=field=>(p.citations||[]).map((c,i)=>c.sections.includes(field)?
     '<button class="citation" data-source="'+i+'" aria-label="Go to source '+(i+1)+'">['+(i+1)+']</button>':'').join('');
-  const scope=p.scopeNote?'<p>'+escape(p.scopeNote)+cite('scopeNote')+'</p>':'';
+  const scope=!n&&p.scopeNote?'<p>'+escape(p.scopeNote)+cite('scopeNote')+'</p>':'';
   const refs=p.refs.map(([label,url],i)=>{
     const c=p.citations?.[i];
     return '<li tabindex="-1">'+ext(url,label)+(c?' · '+escape(c.version)+' · '+escape(c.locator)+' · Accessed '+escape(c.accessed):'')+'</li>';
   }).join('');
-  return `<p class="lead">${escape(p.summary)}${cite('summary')}</p>
+  return `${n?study.lessonStart(p,n):'<p class="lead">'+escape(p.summary)+cite('summary')+'</p>'}
+    ${study.tutor(p,n)}
     ${animated?'':scope}
     ${p.objective?'<p><strong>Learning goal</strong> · '+escape(p.objective)+'</p>':''}
     ${animated?FlowLab.markup(id,icon):''}
@@ -239,17 +244,19 @@ function topicPage(p){
     <h2>When to use it</h2><p>${escape(p.fit)}${cite('fit')}</p><h2>Limitations</h2><p>${escape(p.limit)}${cite('limit')}</p>
     <h2>Check your understanding</h2><p>${escape(question)}</p>
     <div class="options"><button>${escape(first)}</button><button>${escape(second)}</button></div>
-    <p id="reason" aria-live="polite"></p>
+    <p id="reason" aria-live="polite"></p>${study.onward(p,n)}
     <h2>See also</h2><p>${p.related.map(id=>link(id)).join(' · ')}</p>${extra?'<p>'+extra+'</p>':''}
     <h2>References</h2><ol id="sources">${refs}</ol>`;
 }
-function bindTopic(p){
+function bindTopic(p,n){
+  study.bindTutor(p,n);
   $$('.citation').forEach(b=>b.onclick=()=>$$('#sources li')[Number(b.dataset.source)].focus());
   $$('.options button').forEach((button,i)=>button.onclick=()=>{
     const [,,,answer,reason]=checks[p.id];
     $$('.options button').forEach((b,j)=>{
       b.classList.toggle('right',j===answer);b.classList.toggle('wrong',j===i&&i!==answer);
     });
+    if(i===answer)study.mark(p,n);
     $('#reason').textContent=(i===answer?'Correct. ':'Take another look. ')+reason;
   });
   if(FlowLab.supports(p.id)){disposeLab=FlowLab.mount(p.id,icon);return;}
@@ -351,7 +358,8 @@ function record(id){
     ${src.length?'<h2>Sources</h2><ol>'+src.map(i=>'<li>'+ext(records[i].url[0],title(i))+' <span class="muted">'+sourceLabel(i)+'</span></li>').join('')+'</ol>':''}`;
 }
 function about(){
-  return `<p class="lead">Agentology is an illustrated encyclopedia of AI agents. It teaches how systems choose actions, who controls them and how to evaluate the results.</p>
+  return `<p class="lead">Agentology helps everyone understand how AI agents work and preserves the history of their development. Our courses are free and self-paced.</p>
+  <p>Start with ${link('101')}, explore the ${link('labs','interactive labs')} or bring a ${link('classroom','classroom activity')} to school. Every lesson offers a prompt you can copy into an assistant of your choice.</p>
   <h2>Reading a lesson</h2><p>Each ${link('patterns','pattern')} explains a decision through a worked example, a use case and a limitation. The play controls step through authored examples. They do not run a live model. Study links invite you to compare ideas with published cases.</p>
   <h2>Reading the evidence</h2><p>The ${link('agents','directory')} includes historical precursors and modern agents. The ${link('timeline','timeline')} follows published events. Each record links to the surrounding evidence when available. A product announcement documents what its publisher reported. It does not establish independent replication.</p>
   <p>Dates with limited precision retain their original year or month. Records accumulate from their first documented appearance. A retirement applies only to the named channel or version. Coverage is curated and updated by hand.</p>
@@ -359,10 +367,11 @@ function about(){
   <p>Related lessons explain nearby concepts. A link to a case invites comparison. To establish how a system was built, check the evidence for that system and version. The interactive examples illustrate decisions and cannot establish a product’s performance.</p>
   <h2>Data and methods</h2><p>The archive stores events, roles, claims and sources separately. Explore the <a href="#graph">knowledge graph</a> or download the underlying RDF files.</p>
   <ul><li><a href="ontology/core.ttl" download>Ontology</a></li><li><a href="ontology/lessons.nt" download>Lesson concepts (SKOS)</a></li><li><a href="ontology/examples.ttl" download>Case studies</a></li><li><a href="ontology/history.ttl" download>Historical records</a></li></ul>
-  <p>Reading lists and display preferences are saved in this browser. See the ${link('color-system','color system')} for the role, status and graph legends.</p>`;
+  <p>Course progress, reading lists and display preferences are saved in this browser. See the ${link('color-system','color system')} for the role, status and graph legends.</p>`;
 }
 function savedItem(path){
   const pair=path.split('/');
+  if(study.route(pair[0],pair[1]))return {name:topics[pair[0]].title,label:'Agentology '+pair[1],path};
   if(pair.length===3&&pair[0]==='compare'&&pair.slice(1).every(id=>agentIDs.includes(id)))return {name:title(pair[1])+' and '+title(pair[2]),label:'Comparison',path};
   return entries.get(path);
 }
@@ -434,10 +443,12 @@ function render(){
   const node=key==='record'&&ids.includes(arg);
   main.classList.toggle('graph-view',key==='graph');
   if(!node&&!topic&&!Object.hasOwn(pages,key)){location.replace('#home');return;}
-  const name=node?title(arg):topic?topic.title:pages[key];
+  const course=topic&&study.route(key,arg);
+  const name=course?courses[course].lessons.find(([id])=>id===key)[1]:node?title(arg):topic?topic.title:pages[key];
   const category=node?type(arg):topic?topic.group:'';
-  const parent=node?(type(arg)==='Agent'?'agents':'archive'):topic?({'Foundations':'start','Patterns':'patterns','Emerging agents':'emerging'})[topic.group]:key;
-  $$('#sidebar a').forEach(a=>{if(a.dataset.nav===parent)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  const parent=course||(node?(type(arg)==='Agent'?'agents':'archive'):topic?({'Foundations':'start','Patterns':'patterns','Emerging agents':'emerging'})[topic.group]:key);
+  const activeNav=['201','301'].includes(parent)?'learn':parent;
+  $$('#sidebar a').forEach(a=>{if(a.dataset.nav===activeNav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=key==='home'?'Agentology — The AI agent encyclopedia':name+' — Agentology';
   let content,bind;
   if(key==='graph'){
@@ -452,7 +463,8 @@ function render(){
     disposeLab=mountIntro($('.intro'));
   }
   else{
-    if(topic){content=topicPage(topic);bind=()=>bindTopic(topic);}
+    if(topic){content=topicPage(topic,course);bind=()=>bindTopic(topic,course);}
+    else if(Object.hasOwn(study.pages,key)){content=study.page(key);bind=()=>study.bind(key,render);}
     else if(node)content=record(arg);
     else if(['start','patterns','emerging'].includes(key))content=syllabus(key);
     else if(key==='agents'||key==='archive'){content=directory(key==='agents');bind=()=>bindDirectory(key==='agents',arg);}
@@ -462,7 +474,7 @@ function render(){
     else if(key==='about')content=about();
     else if(key==='color-system'){content=ColorGuide.markup();bind=()=>ColorGuide.bind(notice);}
     else content='<p>Articles you save in this browser appear here.</p>'+([...saved].reverse().map(savedItem).filter(Boolean).map(i=>row(i)).join('')||more('start','Browse the introductory lessons'));
-    const crumb=topic||node?link(parent)+(node?' / '+category:''):link('home','Encyclopedia');
+    const crumb=course?link(course)+' / '+link(key,'Full article'):Object.hasOwn(courses,key)?link('learn'):topic||node?link(parent)+(node?' / '+category:''):link('home','Encyclopedia');
     main.innerHTML=`<div class="article-grid"><article>
       <div class="overline"><span>${crumb}</span>${key!=='saved'?'<button id="save"></button>':''}</div>
       <h1>${escape(name)}</h1>${content}</article><aside id="outline" aria-label="On this page"></aside></div>`;
