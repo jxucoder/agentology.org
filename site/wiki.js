@@ -379,17 +379,21 @@ function syncSave(){
 }
 function mountIntro(intro){
   const canvas=intro.querySelector('canvas'),button=intro.querySelector('button.motion');
-  const field=createField(canvas,true),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const field=createField(canvas,matchMedia('(max-width:740px)').matches,mobiusSurface),reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const mouse={x:-1e4,y:-1e4,nx:0,ny:0,power:0};
   let paused=reduce.matches,visible=true,frame,last=0,t=0;
   function draw(now){
     const dt=last?Math.min(.07,(now-last)/1000):0;
     if(dt>0&&dt<.033){frame=requestAnimationFrame(draw);return;}
     last=now;
-    t+=dt;
+    t+=dt*.32;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
-    const radius=Math.min(w*.235,h*.49),center={x:w*.77,y:h*.5};
-    field.paint({w,h,dpr,t,dt,progress:0,mouse,center,radius});
+    const center={x:w*.51,y:h*(w<560?.39:.51)},radius=w*.49;
+    const near=mouse.inside&&!paused;
+    mouse.power=mix(mouse.power,near?1:0,dt*7);
+    mouse.nx=mix(mouse.nx,near?(mouse.x-center.x)/radius:0,dt*5);
+    mouse.ny=mix(mouse.ny,near?(mouse.y-center.y)/h:0,dt*5);
+    field.paint({w,h,dpr,t,dt,mouse,center,radius,progress:0});
     if(!paused&&visible)frame=requestAnimationFrame(draw);
   }
   function sync(){
@@ -410,15 +414,15 @@ function mountIntro(intro){
   button.onclick=()=>{paused=!paused;sync();};
   intro.onpointermove=e=>{
     const box=canvas.getBoundingClientRect();
-    mouse.x=e.clientX-box.left;mouse.y=e.clientY-box.top;mouse.power=1;
+    mouse.x=e.clientX-box.left;mouse.y=e.clientY-box.top;mouse.inside=true;
   };
-  intro.onpointerleave=()=>{mouse.power=0;};
+  intro.onpointerleave=()=>{mouse.inside=false;};
   function preference(){paused=reduce.matches;sync();}
   reduce.addEventListener('change',preference);
   return ()=>{
     cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();
-    reduce.removeEventListener('change',preference);
     canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext();
+    reduce.removeEventListener('change',preference);
   };
 }
 function render(){

@@ -66,7 +66,7 @@ function pointRenderer(canvas) {
     gl.drawArrays(gl.POINTS,0,count);
   };
 }
-function createField(canvas,compact) {
+function createField(canvas,compact,surface) {
   const draw=pointRenderer(canvas),random=seeded(298);
   const U=compact?300:440,V=compact?92:136,N=U*V;
   const STARS=compact?390:1150,points=new Float32Array(4*(N+STARS));
@@ -83,13 +83,17 @@ function createField(canvas,compact) {
       const f=shapes[index];
       f[k*3]=x+offsetX;f[k*3+1]=y+offsetY;f[k*3+2]=z+offsetZ;
     }
-    // Folded torus. Twist the elliptical cross section independently of its centerline.
-    const a=u+.24*sin(v+u*2)+.06*sin(v*2-u*3);
-    const b=v+u*2+.55*sin(u*3+.4);
-    const ripple=.05*cos(3*b-2*u)+.034*cos(4*b-5*u);
-    const radius=.6+.094*sin(3*u+.5)+(.282+ripple)*cos(b)+.046*sin(5*u+b);
-    const x=radius*cos(a),y=radius*sin(a),z=(.32+ripple)*sin(b)+.22*sin(2*a+1.25);
-    put(0,(x*.98+y*.15-.068)*.861,(y*.75-x*.16-z*.57-.115)*.86,z*.8+y*.55);
+    if(surface){
+      surface(u,v,put);
+    }else{
+      // Folded torus. Twist the elliptical cross section independently of its centerline.
+      const a=u+.24*sin(v+u*2)+.06*sin(v*2-u*3);
+      const b=v+u*2+.55*sin(u*3+.4);
+      const ripple=.05*cos(3*b-2*u)+.034*cos(4*b-5*u);
+      const radius=.6+.094*sin(3*u+.5)+(.282+ripple)*cos(b)+.046*sin(5*u+b);
+      const x=radius*cos(a),y=radius*sin(a),z=(.32+ripple)*sin(b)+.22*sin(2*a+1.25);
+      put(0,(x*.98+y*.15-.068)*.861,(y*.75-x*.16-z*.57-.115)*.86,z*.8+y*.55);
+    }
     // A flowing open, double-loop knot.
     const tube=.125+.04*cos(5*u+v*2);
     const kx=.255*(sin(u)+2*sin(2*u)),ky=.255*(cos(u)-2*cos(2*u)),kz=-.32*sin(3*u);
