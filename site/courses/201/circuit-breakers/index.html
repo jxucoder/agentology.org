@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="circuit-breakers/201">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Handle an outage | Agentology 201</title>
+  <meta name="description" content="Find the point where further attempts stop.">
+  <link rel="canonical" href="https://agentology.org/courses/201/circuit-breakers/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Handle an outage | Agentology 201">
+  <meta property="og:description" content="Find the point where further attempts stop.">
+  <meta property="og:url" content="https://agentology.org/courses/201/circuit-breakers/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/courses/201/circuit-breakers/","url":"https://agentology.org/courses/201/circuit-breakers/","name":"Handle an outage | Agentology 201","description":"Find the point where further attempts stop.","inLanguage":"en","isAccessibleForFree":true,"teaches":"Trace how an agent runtime transitions a dependency circuit breaker across Closed, Open, and Half-Open states, distinguish circuit breaking from blind retries, and choose when to fail fast, degrade with a fallback, or escalate to a person.","isPartOf":{"@id":"https://agentology.org/courses/201/"}}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Handle an outage | Agentology 201</h1><p>Find the point where further attempts stop.</p><p><a href="/courses/201/">Agentology 201</a> · <a href="/lessons/circuit-breakers/">Circuit breakers</a></p><p>A circuit breaker wraps an agent's calls to a tool, model provider, or remote service in a three-state proxy (Closed, Open, Half-Open) that tracks recent failures and timeouts. When failures cross a threshold within a time window, the breaker trips to Open so further calls fail immediately instead of burning tokens, retries, and worker capacity on a sustained outage, letting the agent fall back or escalate to a person until a cooldown timer expires and limited Half-Open trial calls verify recovery.</p><h2>How it works</h2><p>Illustration: A customer-support agent calls a shipping-carrier tracking tool during a live chat. When the carrier API suffers an outage and returns five consecutive HTTP 503 errors within 60 seconds, the runtime trips the carrier-tool breaker from Closed to Open with a 90-second cooldown and logs an alert. On the next turn, the agent requests another tracking lookup, but the breaker fails fast in milliseconds instead of waiting on timeouts or burning retry turns. Receiving the breaker-open error, the agent falls back to the last cached delivery milestone for routine status questions and escalates time-sensitive refund requests to a human specialist. After 90 seconds, the breaker shifts to Half-Open and permits one trial lookup; when the carrier returns HTTP 200, the breaker resets to Closed, whereas another 503 would immediately re-open it.</p><ol><li><strong>Operate in Closed state</strong> · Route tool, model, or service calls normally through the breaker proxy while counting failures and timeouts within a periodic or sliding window so isolated blips reset without tripping.</li><li><strong>Trip to Open state</strong> · When failures or timeouts reach the threshold inside the window, switch the breaker to Open, start a cooldown timer, emit a monitoring alert, and reject further calls immediately without contacting the failing dependency.</li><li><strong>Fail fast, fall back, or escalate</strong> · Handle the immediate breaker-open error in the agent workflow instead of retrying blindly: serve cached or degraded data, route to an alternate tool, queue non-urgent work for later, or escalate to a person when no safe fallback exists.</li><li><strong>Probe recovery in Half-Open state</strong> · After the cooldown timer expires, move to Half-Open and allow only a capped number of trial calls through so a recovering tool or model endpoint is not flooded by pent-up requests.</li><li><strong>Close on recovery or re-open on fault</strong> · If the required consecutive trial calls succeed, reset the failure counter and return to Closed; if any trial call fails or times out, revert immediately to Open and restart the cooldown timer.</li></ol><h2>When to use it</h2><p>Use a breaker when repeated failures of a remote service could occupy workers needed for other tasks. For a brief isolated failure, a bounded retry may be enough.</p><h2>Limitations</h2><p>Circuit breakers add unnecessary overhead for local in-memory operations or dependencies where simple retries or platform health checks already suffice. Poorly tuned thresholds or cooldowns can trip on normal variance, block traffic long after recovery, or oscillate between Open and Half-Open; breakers also need exception classification so caller-side validation errors do not falsely trip an outage state, and operators must still inspect already-executed tool side effects before retrying a halted agent run.</p><h2>Related lessons</h2><ul><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/react/">ReAct</a></li><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li><li><a href="/lessons/reflection/">Reflection</a></li></ul><h2>References</h2><p><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker">Microsoft Azure Architecture Center · Circuit Breaker pattern</a></p><p><a href="https://martinfowler.com/bliki/CircuitBreaker.html">Martin Fowler · CircuitBreaker</a></p><p><a href="https://openai.github.io/openai-agents-python/running_agents/">OpenAI Agents SDK · Running agents</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

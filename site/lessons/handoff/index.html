@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="handoff">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Handoff | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Decide when to transfer active control to another agent instead of calling it behind a coordinator, specify what filtered history and structured state must…">
+  <link rel="canonical" href="https://agentology.org/lessons/handoff/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Handoff | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Decide when to transfer active control to another agent instead of calling it behind a coordinator, specify what filtered history and structured state must…">
+  <meta property="og:url" content="https://agentology.org/lessons/handoff/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/handoff/","url":"https://agentology.org/lessons/handoff/","name":"Handoff | AI Agent Encyclopedia","description":"Decide when to transfer active control to another agent instead of calling it behind a coordinator, specify what filtered history and structured state must…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Decide when to transfer active control to another agent instead of calling it behind a coordinator, specify what filtered history and structured state must travel with the transfer, and design recovery paths for transfer loops or specialists that cannot resolve the case."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Handoff | AI Agent Encyclopedia</h1><p>Decide when to transfer active control to another agent instead of calling it behind a coordinator, specify what filtered history and structured state must travel with the transfer, and design recovery paths for transfer loops or specialists that cannot resolve the case.</p><p>A handoff transfers active control of the next part of an interaction from one agent or role to another, so the receiving specialist speaks directly to the user or drives the next turns with its own instructions and tools instead of reporting back through a coordinator. Implementations typically expose a handoff as a tool call (such as transfer_to_refund_agent) that updates a persistent state variable like active_agent or current_step, or switches the active agent inside the run loop. Because control moves with the conversation, the system must decide what context travels across the boundary—full history, a filtered or compacted transcript, or structured handoff metadata and shared state variables—and must bound transfer hops so agents cannot ping-pong indefinitely.</p><h2>How it works</h2><p>With a supervisor, a returns specialist would report back to the intake assistant, which would relay every question to the customer. After a handoff, the intake assistant records the order number, damaged item, and transfer reason in structured state, invokes the transfer tool with a matching tool response, and filters out internal lookup noise before passing the thread to the returns specialist. The returns specialist then asks the customer for a replacement size directly—and if the item is out of stock or a transfer loop hits the turn limit, the runner triggers a fallback handler that escalates the case with its collected summary to a human support agent.</p><ol><li><strong>Identify</strong> · A customer reports a damaged delivery and asks for a replacement that requires returns-only tools and an extended follow-up dialogue.</li><li><strong>Prepare</strong> · The intake assistant validates the order number, affected item, and handoff reason into structured state or handoff arguments, and selects only the relevant history or summary to forward.</li><li><strong>Transfer</strong> · The intake assistant invokes the handoff tool, records the matching tool response to keep message history valid, and updates the active agent so the returns specialist owns the next turn.</li><li><strong>Continue</strong> · The returns specialist receives the filtered context and shared state, asks the customer directly for a replacement size, and completes the exchange without routing replies back through intake.</li><li><strong>Recover</strong> · If the specialist cannot resolve the request or transfers bounce between roles until the turn limit is reached, the runner halts the loop and returns a controlled escalation to a human agent with the collected state.</li></ol><h2>When to use it</h2><p>A handoff fits multi-stage workflows where a specialist needs multi-turn direct dialogue with the user, distinct tools or permissions unlocked only after earlier preconditions are met, or a focused system prompt that would bloat a single generalist agent. Keep a coordinator calling specialists as tools when the specialist only needs to return a single scoped result without taking over the conversation.</p><h2>Limitations</h2><p>Unbounded handoffs can trap a user in ping-pong loops between roles, and forwarding raw transcripts leaks intermediate tool noise or bloats token costs while dropping required tool responses corrupts message history. Bound every run with an explicit turn or hop limit and a fallback error handler, record who currently owns the case, sanitize or summarize transferred context while preserving valid tool call-response pairs, and provide a clear return or human escalation path when no specialist can finish.</p><h2>Related lessons</h2><ul><li><a href="/lessons/supervisor/">Supervisor</a></li><li><a href="/lessons/routing/">Routing</a></li><li><a href="/lessons/orchestrator-workers/">Orchestrator and workers</a></li><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li></ul><h2>References</h2><p><a href="https://openai.github.io/openai-agents-python/handoffs/">OpenAI Agents SDK · Handoffs</a></p><p><a href="https://openai.github.io/openai-agents-python/running_agents/">OpenAI Agents SDK · Running agents</a></p><p><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/handoffs">LangChain · Handoffs</a></p><p><a href="https://github.com/openai/swarm">OpenAI · Swarm README</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

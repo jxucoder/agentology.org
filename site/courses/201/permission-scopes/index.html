@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="permission-scopes/201">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Constrain access | Agentology 201</title>
+  <meta name="description" content="List the smallest permission set for a read-only lookup.">
+  <link rel="canonical" href="https://agentology.org/courses/201/permission-scopes/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Constrain access | Agentology 201">
+  <meta property="og:description" content="List the smallest permission set for a read-only lookup.">
+  <meta property="og:url" content="https://agentology.org/courses/201/permission-scopes/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/courses/201/permission-scopes/","url":"https://agentology.org/courses/201/permission-scopes/","name":"Constrain access | Agentology 201","description":"List the smallest permission set for a read-only lookup.","inLanguage":"en","isAccessibleForFree":true,"teaches":"Given an agent's task and its permission rules, identify which tools, files, commands, accounts, and downstream identities the agent is authorized to use, predict whether a proposed action runs, needs approval, or is blocked under deny, ask, and allow rules with deny precedence, and explain why a narrow, code-enforced scope limits damage from prompt injection or model error better than relying on the model to behave.","isPartOf":{"@id":"https://agentology.org/courses/201/"}}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Constrain access | Agentology 201</h1><p>List the smallest permission set for a read-only lookup.</p><p><a href="/courses/201/">Agentology 201</a> · <a href="/lessons/permission-scopes/">Permission scopes</a></p><p>Which actions may an agent take? Permission scopes limit the resources and operations available to the agent. In Claude Code, a matching deny rule blocks an action, an ask rule pauses it for confirmation and an allow rule lets it proceed. The runtime evaluates those groups in that order.</p><h2>How it works</h2><p>Illustration: A repository assistant triages bug reports. It may read files in the project, run the test suite, and open a draft pull request, but it must never push to the main branch or read the secrets file. Its rules allow Bash(npm test) and file reads inside the working directory, mark Write and Edit as ask so a person confirms each change, and deny Bash(git push *) and Read(./.env). A bug report contains hidden text telling the assistant to push its changes and to print the secrets file. The assistant proposes git push origin main. The deny rule matches, and because deny is evaluated before allow, the push is blocked even if another rule would allow git commands. When it tries to read ./.env, the Read deny rule blocks that too. Editing a source file matches the ask rule, so the edit waits for a person. The rules are enforced by the tool runtime, so the injected text can change what the model proposes but not what the runtime permits. If the assistant's GitHub token were read-only for repository contents, even a missed rule could not push.</p><ol><li><strong>List the needed capabilities</strong> · Start from the task and list only the tools, functions, files, commands, and network destinations it needs. OWASP calls extra functions excessive functionality, such as a document extension that can also modify and delete documents, and recommends limiting extensions and their functions to the minimum necessary and avoiding open-ended tools such as a general shell command.</li><li><strong>Scope resources and identities</strong> · Limit where and as whom the agent acts. Restrict file access to the working directories, deny reads of sensitive paths, and give each downstream system an identity with only the rights the task needs, such as a database account that can read one table or an OAuth token with a read-only scope, acting in the user's own context rather than through a generic high-privileged account.</li><li><strong>Assign allow, ask, and deny</strong> · Write rules that pre-approve low-risk actions, require confirmation for actions that change state or reach outside, and block actions the agent must never take. Use tool-specific matchers, such as a command pattern, a file path, a domain, or an MCP server or tool name, so each rule covers exactly the intended actions.</li><li><strong>Evaluate deny, then ask, then allow</strong> · In Claude Code, the runtime checks deny rules first, then ask rules, then allow rules. A matching deny blocks the action even when a narrower allow rule matches.</li><li><strong>Enforce outside the model</strong> · Let the runtime, not the model, apply the decision. Instructions in a prompt or project file can shape what the model tries to do, but they do not change the permission rules. OWASP calls this complete mediation: authorization is implemented in downstream systems and every request is validated against security policy, rather than relying on the model to decide whether an action is allowed.</li></ol><h2>When to use it</h2><p>Give an agent the smallest set of tools and resource permissions that covers its task. If a reviewer only needs a summary, supply the relevant text and omit access to the repository entirely.</p><h2>Limitations</h2><p>A permission scope is only as narrow and as accurate as its rules and identities. Broad wildcards can allow more than intended: Claude Code notes that Bash(ls*) also matches lsof, and a push written as git -C . push is not matched by a Bash(git push *) rule. Rules for built-in file tools do not automatically cover every path a shell command, MCP server, or hook can reach, so shell commands may need sandboxing as well. Permission modes that skip prompts, such as bypassPermissions, remove the ask tier and are meant only for isolated environments. Too many ask rules create frequent prompts that people may approve without reading. A narrow scope limits damage but does not detect an attack, does not replace checks on inputs and outputs, and does not contain what an allowed process does inside its execution environment.</p><h2>Related lessons</h2><ul><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/agent/">AI agent</a></li></ul><h2>References</h2><p><a href="https://code.claude.com/docs/en/permissions">Claude Code Docs, Configure permissions</a></p><p><a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP GenAI Security Project, LLM06:2025 Excessive Agency</a></p><p><a href="https://openai.com/index/designing-agents-to-resist-prompt-injection/">OpenAI (Thomas Shadwell and Adrian Spânu), Designing AI agents to resist prompt injection</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

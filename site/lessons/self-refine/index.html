@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="self-refine">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Self-Refine | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Identify what a revision loses when feedback no longer names the faulty step or proposes a specific change.">
+  <link rel="canonical" href="https://agentology.org/lessons/self-refine/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Self-Refine | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Identify what a revision loses when feedback no longer names the faulty step or proposes a specific change.">
+  <meta property="og:url" content="https://agentology.org/lessons/self-refine/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/self-refine/","url":"https://agentology.org/lessons/self-refine/","name":"Self-Refine | AI Agent Encyclopedia","description":"Identify what a revision loses when feedback no longer names the faulty step or proposes a specific change.","inLanguage":"en","isAccessibleForFree":true,"teaches":"Identify what a revision loses when feedback no longer names the faulty step or proposes a specific change."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Self-Refine | AI Agent Encyclopedia</h1><p>Identify what a revision loses when feedback no longer names the faulty step or proposes a specific change.</p><p>Self-Refine asks the same language model to draft an answer, critique it and revise it. The model sees earlier drafts and feedback from the current attempt. The loop stops when the feedback signals completion or the revision budget runs out.</p><h2>How it works</h2><p>This illustration adapts Figure 2 of the Self-Refine paper. A model drafts a function that adds the integers from 1 through a positive integer n. It can edit the draft but cannot execute it. Can its own feedback point to a way to avoid the loop?</p><ol><li><strong>Draft</strong> · The model writes a loop that adds one integer at a time. For n = 4, the function would add 1 + 2 + 3 + 4 to get 10.</li><li><strong>Give specific feedback</strong> · The same model identifies the repeated addition in the loop and suggests replacing it with the formula n × (n + 1) ÷ 2.</li><li><strong>Revise with history</strong> · The model sees the original request, its draft and its feedback together. It replaces the loop with the formula. For n = 4, the new expression gives 4 × 5 ÷ 2 = 10.</li><li><strong>Check and stop</strong> · The model checks whether the draft still contains the loop. It stops when it sees no further change to make or reaches the revision limit. It returns the draft without claiming to have run it.</li></ol><h2>When to use it</h2><p>Try Self-Refine when the model can identify a specific weakness and suggest a change. A single draft is simpler when it already meets the requirements. Use an independent test when correctness depends on running the code.</p><h2>Limitations</h2><p>The model may overlook the same mistake during drafting and review. Getting 10 for one input cannot establish correctness for every input. Set a revision limit and flag any checks that still require execution.</p><h2>Related lessons</h2><ul><li><a href="/lessons/reflection/">Reflection</a></li><li><a href="/lessons/evaluator-optimizer/">Evaluator and optimizer</a></li><li><a href="/lessons/prompt-chaining/">Prompt chaining</a></li></ul><h2>References</h2><p><a href="https://arxiv.org/pdf/2303.17651v2">Madaan et al. · Self-Refine: Iterative Refinement with Self-Feedback</a></p><p><a href="https://arxiv.org/pdf/2303.11366v4">Shinn et al. · Reflexion: Language Agents with Verbal Reinforcement Learning</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

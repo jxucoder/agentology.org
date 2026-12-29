@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="background-agents">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Background agents | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification…">
+  <link rel="canonical" href="https://agentology.org/lessons/background-agents/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Background agents | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification…">
+  <meta property="og:url" content="https://agentology.org/lessons/background-agents/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/background-agents/","url":"https://agentology.org/lessons/background-agents/","name":"Background agents | AI Agent Encyclopedia","description":"Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification logs rather than trusting summary text, and decide when remote delegation fits better than local interactive work."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Background agents | AI Agent Encyclopedia</h1><p>Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification logs rather than trusting summary text, and decide when remote delegation fits better than local interactive work.</p><p>A background agent works on a delegated task while the user does something else. In remote coding systems the agent can edit files, run checks and return a proposed change for review without requiring the developer to keep an interactive session open.</p><h2>How it works</h2><p>Illustration: Before stepping into an afternoon design review, an engineer delegates a task to migrate a payment service's retry helper to a new HTTP client library. The task launches in a fresh remote container built from the team's published environment, which pre-installs project dependencies via a setup script, limits outbound network access to pinned package-registry domains, and excludes production secrets. While the engineer works elsewhere, the agent edits six files, runs the unit test suite and type checker, records the terminal output, and opens a draft pull request with a focused diff. Returning an hour later, the engineer inspects the changed files and notices a skipped timeout test in the logs, posts one follow-up instruction in the same session to cover that edge case, and merges only after CI checks and human review pass.</p><ol><li><strong>Configure environment and boundaries</strong> · Prepare a reusable remote environment with the target repository, setup or install scripts, repository guidance such as AGENTS.md, narrowly scoped secrets or service credentials, and explicit network allowlists or disabled public internet access.</li><li><strong>Delegate the scoped task</strong> · Submit a clear prompt naming the repository, branch, goal, and verification criteria, optionally reviewing and approving an upfront plan before any code is modified, and then move on to other work.</li><li><strong>Execute and verify in isolation</strong> · The agent works asynchronously in its own remote container, virtual machine, or runner, checking out the branch, editing files, and running test harnesses, linters, type checkers, or browser checks without blocking or modifying the user's local machine.</li><li><strong>Return reviewable artifacts</strong> · When the run completes or hits a blocker or time limit, the agent notifies the user and surfaces verifiable evidence: file diffs, a branch commit or draft pull request, terminal and test logs, and screenshots or recordings when UI behavior is checked.</li><li><strong>Review, iterate, and merge</strong> · A human inspects the actual diffs and test logs instead of relying on summary prose, requests follow-up revisions in the same session if gaps remain, and merges or deploys only after automated checks and branch protection rules pass.</li></ol><h2>When to use it</h2><p>Delegate work when the desired outcome, permitted files and verification steps can be stated up front. If the task is still exploratory and the next step depends on a conversation, an interactive session is simpler.</p><h2>Limitations</h2><p>A remote task can stall on missing dependencies or unavailable services. Stop at the agreed time limit and report the blocker. Before accepting the change, inspect the diff and test logs for skipped checks or unintended edits.</p><h2>Related lessons</h2><ul><li><a href="/lessons/persistent/">Persistent agents</a></li><li><a href="/lessons/proactive/">Proactive agents</a></li><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li><li><a href="/lessons/parallelization/">Parallelization</a></li><li><a href="/lessons/plan-and-execute/">Plan and execute</a></li></ul><h2>References</h2><p><a href="https://learn.chatgpt.com/docs/cloud">OpenAI · Codex Cloud (Run coding tasks in the cloud)</a></p><p><a href="https://openai.com/index/introducing-codex/">OpenAI · Introducing Codex</a></p><p><a href="https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github">GitHub Docs · GitHub Copilot on GitHub.com and GitHub Mobile</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

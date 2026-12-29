@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="context-engineering">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Context engineering | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Predict how an agent's next action changes when a key constraint is dropped during compaction, or when verbose tool output is kept unfiltered, compared with a…">
+  <link rel="canonical" href="https://agentology.org/lessons/context-engineering/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Context engineering | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Predict how an agent's next action changes when a key constraint is dropped during compaction, or when verbose tool output is kept unfiltered, compared with a…">
+  <meta property="og:url" content="https://agentology.org/lessons/context-engineering/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/context-engineering/","url":"https://agentology.org/lessons/context-engineering/","name":"Context engineering | AI Agent Encyclopedia","description":"Predict how an agent's next action changes when a key constraint is dropped during compaction, or when verbose tool output is kept unfiltered, compared with a…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Predict how an agent's next action changes when a key constraint is dropped during compaction, or when verbose tool output is kept unfiltered, compared with a curated context that keeps the instruction and the relevant evidence."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Context engineering | AI Agent Encyclopedia</h1><p>Predict how an agent's next action changes when a key constraint is dropped during compaction, or when verbose tool output is kept unfiltered, compared with a curated context that keeps the instruction and the relevant evidence.</p><p>Context engineering is the practice of selecting, ordering, and compacting what enters a language model's context window at each step of an agent run: instructions, tool descriptions, retrieved evidence, tool results, notes or memory brought back for this step, and message history. Anthropic defines context as the set of tokens included when sampling from a language model, and context engineering as the strategies for curating and maintaining the optimal set of tokens during inference, including information that lands there outside the prompts. Its guiding principle is to find the smallest possible set of high-signal tokens that maximize the likelihood of the desired outcome. Liu et al. show that models do not use every part of a long input equally: performance is often highest when the relevant information is at the beginning or end of the input and can degrade when it is in the middle, so adding more context is not always better.</p><h2>How it works</h2><p>Illustration: A library assistant is asked whether a borrowed book can be renewed. It may run read-only lookups of the renewal policy and the loan record. It may not renew the loan or change the record. The policy text, loan log, and earlier chat below are invented for the illustration.</p><ol><li><strong>Assemble instructions and relevant evidence</strong> · Illustration: For this step the assistant puts three items into the context: the standing instruction to report whether renewal is allowed and not to renew the loan, the reader's question, and the current policy sentence that a loan can be renewed unless another reader has placed a hold on the copy. It leaves out an earlier chat about library opening hours.</li><li><strong>Trim verbose tool output</strong> · Illustration: The loan-record lookup returns a long log of barcode scans, desk timestamps, and one line stating that another reader has a hold on this copy. Before the next model call, the assistant keeps the hold line and drops the scans and timestamps.</li><li><strong>Act on the curated context</strong> · Illustration: With the instruction, the policy sentence, and the hold line in the context, the assistant reports that the book cannot be renewed because another reader has a hold on it. It does not renew the loan.</li><li><strong>Stop</strong> · Illustration: The assistant stops after that report. It does not load the rest of the loan log, and it does not write a new memory entry, because the question has been answered.</li></ol><h2>When to use it</h2><p>Curate the context when an agent runs over several steps and the available instructions, tool results, retrieved passages, stored notes, and history can exceed what is useful to pass to the model, or can bury the fact that should decide the next action. Anthropic notes that an agent running in a loop generates more and more data that could be relevant for the next turn, and that this information must be cyclically refined. If the task is one short prompt whose needed text already fits and contains no distracting output, writing that prompt carefully is simpler. Anthropic describes prompt engineering as focused on writing and organizing instructions, especially system prompts, and context engineering as managing the entire context state across turns.</p><h2>Limitations</h2><p>Compaction can remove a constraint whose importance appears only later. Anthropic warns that overly aggressive compaction can result in the loss of subtle but critical context, and it recommends starting by maximizing recall of relevant information before removing superfluous content. Keeping raw tool logs can also surround the relevant line with distractors. Liu et al. found that performance is often highest when relevant information is at the beginning or end of the input and degrades when it is in the middle, and that prompting with longer inputs is a trade-off because more information also increases the content the model must reason over. Stop adding material, or compact it, when extra tokens do not help the next decision, and do not drop a stated constraint merely to shorten the window.</p><h2>Related lessons</h2><ul><li><a href="/lessons/memory/">Agent memory</a></li><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/persistent/">Persistent agents</a></li><li><a href="/lessons/react/">ReAct</a></li></ul><h2>References</h2><p><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic · Effective context engineering for AI agents</a></p><p><a href="https://arxiv.org/pdf/2307.03172v3">Liu et al. · Lost in the Middle: How Language Models Use Long Contexts</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="parallelization">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Parallelization | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Decide whether branches are independent or depend on another branch's output, choose sectioning or voting, combine the results by merging complementary outputs…">
+  <link rel="canonical" href="https://agentology.org/lessons/parallelization/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Parallelization | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Decide whether branches are independent or depend on another branch's output, choose sectioning or voting, combine the results by merging complementary outputs…">
+  <meta property="og:url" content="https://agentology.org/lessons/parallelization/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/parallelization/","url":"https://agentology.org/lessons/parallelization/","name":"Parallelization | AI Agent Encyclopedia","description":"Decide whether branches are independent or depend on another branch's output, choose sectioning or voting, combine the results by merging complementary outputs…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Decide whether branches are independent or depend on another branch's output, choose sectioning or voting, combine the results by merging complementary outputs or aggregating repeated attempts, and set what happens when a branch times out or fails or when votes disagree."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Parallelization | AI Agent Encyclopedia</h1><p>Decide whether branches are independent or depend on another branch's output, choose sectioning or voting, combine the results by merging complementary outputs or aggregating repeated attempts, and set what happens when a branch times out or fails or when votes disagree.</p><p>Parallelization runs language model calls at the same time and combines their outputs programmatically. It has two variations. In sectioning, a task is broken into independent subtasks that run in parallel, and their different results are merged into one answer. In voting, the same task runs several times to get diverse outputs, and the outputs are aggregated, for example by a majority vote over the answers that independent samples reach. Sectioning mainly saves waiting time, while voting mainly raises confidence.</p><h2>How it works</h2><p>Illustration: A trip planner needs train times, museum hours, and a weather forecast for Saturday. Each lookup already has the destination and date, so the three run together as sectioning. Train times and museum hours return, but the weather lookup times out. The planner merges the two returned results, marks the weather as unknown because the forecast is optional, and only then chooses a train that arrives before the chosen exhibit opens, because that choice depends on both the train times and the opening hours. Separately, the planner asks three independent calls whether the Saturday plan fits the traveler's budget. Two say yes and one says no, so a majority vote keeps yes and records the dissenting vote instead of starting a debate between the calls.</p><ol><li><strong>Split</strong> · Illustration: A trip planner needs train times, museum hours, and a weather forecast for Saturday. Each lookup already has the destination and date, so none needs another's output.</li><li><strong>Run together</strong> · Send the three lookups at once. This is sectioning: different independent subtasks run in parallel.</li><li><strong>Collect</strong> · Train times and opening hours arrive. The weather service times out, so that branch is missing.</li><li><strong>Combine</strong> · Merge the two returned results and mark the weather as unknown, because this itinerary treats the forecast as optional. A missing result that the answer requires would instead block, retry, or stop the combination.</li><li><strong>Wait where dependent</strong> · Choosing a train that arrives before a particular exhibit opens depends on both the train times and the opening hours, so that choice waits until those results are in.</li><li><strong>Vote</strong> · Illustration: Three independent calls judge whether the plan fits the budget, and none sees the others' answers. Two say yes and one says no, so the majority answer yes is kept and the disagreement is recorded.</li></ol><h2>When to use it</h2><p>Use sectioning when independent tasks can start together, such as several lookups for a travel plan. Use voting when independent answers can be compared. A single call is simpler for a short question that needs only one reliable lookup.</p><h2>Limitations</h2><p>Parallel calls cost more compute and can hit rate limits. Voting in particular adds computation cost, and its gains tend to level off after a modest number of samples. Set a deadline for each branch and decide in advance which missing results block the answer and which can be marked unknown. A majority is not proof of correctness, and a split vote with no clear majority should be reported as unsettled rather than forced. Keep a step sequential when it needs another step's output, and do not confuse independent voting with debate, where agents respond to each other.</p><h2>Related lessons</h2><ul><li><a href="/lessons/orchestrator-workers/">Orchestrator and workers</a></li><li><a href="/lessons/debate/">Multi-agent debate</a></li><li><a href="/lessons/prompt-chaining/">Prompt chaining</a></li></ul><h2>References</h2><p><a href="https://www.anthropic.com/research/building-effective-agents">Anthropic · Building effective agents, Workflow: Parallelization</a></p><p><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents">LangGraph · Workflows and agents, Parallelization</a></p><p><a href="https://arxiv.org/pdf/2203.11171">Wang et al. · Self-Consistency Improves Chain of Thought Reasoning in Language Models</a></p><p><a href="https://arxiv.org/pdf/2312.04511">Kim et al. · An LLM Compiler for Parallel Function Calling</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

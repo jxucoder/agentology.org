@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const staticRoute=document.documentElement.dataset.route;
+const routes=publicRoutes(patterns,profiles,courses);
 const main=$('#content'), finder=$('#finder');
 const symbols={
   menu:'M3 6h18M3 12h18M3 18h18',
@@ -365,6 +367,7 @@ function about(){
   <p>Dates with limited precision retain their original year or month. Records accumulate from their first documented appearance. A retirement applies only to the named channel or version. Coverage is curated and updated by hand.</p>
   <h2>What a link means</h2>
   <p>Related lessons explain nearby concepts. A link to a case invites comparison. To establish how a system was built, check the evidence for that system and version. The interactive examples illustrate decisions and cannot establish a product’s performance.</p>
+  <h2>Site analytics</h2><p>Agentology counts daily views of public pages, first completions in a saved course and tutor prompt copies. A Cloudflare Worker stores totals by day, page and event. We do not store visitor IDs, IP addresses, search terms, answers or prompt content in the analytics database. The counter uses no cookies and respects Global Privacy Control and Do Not Track.</p>
   <h2>Data and methods</h2><p>The archive stores events, roles, claims and sources separately. Explore the <a href="#graph">knowledge graph</a> or download the underlying RDF files.</p>
   <ul><li><a href="ontology/core.ttl" download>Ontology</a></li><li><a href="ontology/lessons.nt" download>Lesson concepts (SKOS)</a></li><li><a href="ontology/examples.ttl" download>Case studies</a></li><li><a href="ontology/history.ttl" download>Historical records</a></li></ul>
   <p>Course progress, reading lists and display preferences are saved in this browser. See the ${link('color-system','color system')} for the role, status and graph legends.</p>`;
@@ -437,7 +440,11 @@ function mountIntro(intro){
 function render(){
   disposeLab?.();disposeLab=null;
   clearTimeout(timer);toggleMenu(false);finder.close();
-  current=location.hash.slice(1)||'home';
+  current=location.hash.slice(1)||staticRoute||'home';
+  if(staticRoute&&routes.has(current)&&location.hash){
+    location.replace(routes.get(current));
+    return;
+  }
   const [key,arg,arg2]=current.split('/');
   const topic=Object.hasOwn(topics,key)?topics[key]:null;
   const node=key==='record'&&ids.includes(arg);
@@ -449,7 +456,7 @@ function render(){
   const parent=course||(node?(type(arg)==='Agent'?'agents':'archive'):topic?({'Foundations':'start','Patterns':'patterns','Emerging agents':'emerging'})[topic.group]:key);
   const activeNav=['201','301'].includes(parent)?'learn':parent;
   $$('#sidebar a').forEach(a=>{if(a.dataset.nav===activeNav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.title=key==='home'?'Agentology — The AI agent encyclopedia':name+' — Agentology';
+  if(current!==staticRoute)document.title=key==='home'?'Agentology — The AI agent encyclopedia':name+' — Agentology';
   let content,bind;
   if(key==='graph'){
     let target='graph';
@@ -486,8 +493,23 @@ function render(){
     }
   }
   if(key!=='graph')main.insertAdjacentHTML('beforeend',`<footer><span>${link('about')} · ${link('color-system')}</span><span>${link('archive','All records ('+ids.length+')')} · ${link('timeline',collection.length+' milestones')}</span></footer>`);
+  siteMetrics.page(routes.get(current)||(['graph','compare','graveyard','timeline','archive','parameters','scaling','benchmarks'].includes(key)?'/'+key+'/':null));
   window.scrollTo(0,0);
   main.focus({preventScroll:true});
+}
+if(staticRoute){
+  function cleanLinks(root){
+    for(const a of root.querySelectorAll('a[href^="#"]')){
+      const path=routes.get(a.getAttribute('href').slice(1));
+      if(path)a.setAttribute('href',path);
+    }
+  }
+  cleanLinks(document);
+  new MutationObserver(changes=>{
+    for(const parent of new Set(changes.map(c=>c.target))){
+      if(parent.nodeType===1&&parent.querySelector('a[href^="#"]'))cleanLinks(parent);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
 }
 window.addEventListener('hashchange',render);
 render();

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="voice-agents">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Voice agents | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Choose among speech-to-speech realtime, chained speech-to-text/LLM/text-to-speech, and full-duplex live-with-backend architectures, and design turn detection,…">
+  <link rel="canonical" href="https://agentology.org/lessons/voice-agents/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Voice agents | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Choose among speech-to-speech realtime, chained speech-to-text/LLM/text-to-speech, and full-duplex live-with-backend architectures, and design turn detection,…">
+  <meta property="og:url" content="https://agentology.org/lessons/voice-agents/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/voice-agents/","url":"https://agentology.org/lessons/voice-agents/","name":"Voice agents | AI Agent Encyclopedia","description":"Choose among speech-to-speech realtime, chained speech-to-text/LLM/text-to-speech, and full-duplex live-with-backend architectures, and design turn detection,…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Choose among speech-to-speech realtime, chained speech-to-text/LLM/text-to-speech, and full-duplex live-with-backend architectures, and design turn detection, barge-in truncation, and stage-by-stage latency measurement for a voice agent."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Voice agents | AI Agent Encyclopedia</h1><p>Choose among speech-to-speech realtime, chained speech-to-text/LLM/text-to-speech, and full-duplex live-with-backend architectures, and design turn detection, barge-in truncation, and stage-by-stage latency measurement for a voice agent.</p><p>A voice agent listens to speech, decides how to respond and speaks back. A speech-to-speech model can handle live audio directly. A chained system transcribes the audio, processes the text and synthesizes a spoken reply. Both designs need to detect turns and handle interruptions.</p><h2>How it works</h2><p>Illustration: A caller asks about Tuesday appointment times. The assistant may read availability but must get confirmation before booking. Its client plays a four-second answer over an OpenAI Realtime WebSocket. The caller listens to all four seconds.</p><ol><li><strong>Detect the turn</strong> · The application streams audio to the session. A turn detector signals when the caller has finished asking about Tuesday.</li><li><strong>Look up options</strong> · The assistant asks the scheduling service for available times. This read leaves the calendar unchanged.</li><li><strong>Speak the result</strong> · The assistant lists two open times. The client begins playing the first audio chunks as later ones arrive.</li><li><strong>Track playback</strong> · The client counts how much audio has actually played. A queued chunk may have reached the device before the caller hears it.</li><li><strong>Wait for a choice</strong> · Playback ends after four seconds. The caller has heard both options, and the assistant waits for a choice and confirmation before making any change.</li></ol><h2>When to use it</h2><p>Use voice when the caller needs hands-free help. A text form is simpler when the user needs to inspect and compare exact times. A chained voice pipeline offers a point to review text before speaking. A live audio model can shorten the pause between turns.</p><h2>Limitations</h2><p>Background noise, accents, and brief pauses can trigger false interruptions or cut callers off early, while chained pipelines compound latency across recognition, reasoning, tools, and synthesis. Over WebSockets, the client owns playback and must explicitly truncate conversation items at the exact milliseconds played, and Realtime API truncation removes unplayed audio without returning an exact word-aligned partial transcript. Spoken confirmations can also drift from actual tool outcomes unless evaluations verify both audio and final application state.</p><h2>Related lessons</h2><ul><li><a href="/lessons/agent/">AI agent</a></li><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/handoff/">Handoff</a></li><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li></ul><h2>References</h2><p><a href="https://developers.openai.com/api/docs/guides/voice-agents">OpenAI · Voice agents</a></p><p><a href="https://developers.openai.com/api/docs/guides/realtime">OpenAI · Getting started with the Realtime API</a></p><p><a href="https://developers.openai.com/api/docs/guides/realtime-conversations">OpenAI · Realtime conversations</a></p><p><a href="https://docs.livekit.io/agents/logic/turns/">LiveKit · Turns overview</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

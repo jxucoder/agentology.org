@@ -79,9 +79,9 @@ kbd{font:12px Inter;color:var(--muted);padding:3px 6px;border:1px solid var(--ru
 .pick:hover,.prompt:hover,.guide:hover,.item:hover{background:var(--soft);text-decoration:none}
 .pick>svg:first-child{width:68px;height:52px;flex:none;fill:none;stroke:var(--arrow);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
 .pick circle{fill:var(--bg)}.pick circle:first-of-type{fill:var(--role-agent);stroke:var(--role-agent)}
-.pick[href="#react"] circle:last-of-type,.pick[href="#orchestrator-workers"] circle:nth-of-type(2){fill:var(--role-execute);stroke:var(--role-execute)}
-.pick[href="#orchestrator-workers"] circle:nth-of-type(3){fill:var(--role-check);stroke:var(--role-check)}
-.pick[href="#orchestrator-workers"] circle:nth-of-type(4){fill:var(--role-write);stroke:var(--role-write)}
+:is(.pick[href="#react"],.pick[href="/lessons/react/"]) circle:last-of-type,:is(.pick[href="#orchestrator-workers"],.pick[href="/lessons/orchestrator-workers/"]) circle:nth-of-type(2){fill:var(--role-execute);stroke:var(--role-execute)}
+:is(.pick[href="#orchestrator-workers"],.pick[href="/lessons/orchestrator-workers/"]) circle:nth-of-type(3){fill:var(--role-check);stroke:var(--role-check)}
+:is(.pick[href="#orchestrator-workers"],.pick[href="/lessons/orchestrator-workers/"]) circle:nth-of-type(4){fill:var(--role-write);stroke:var(--role-write)}
 .intro p a,article p a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:.18em}
 .intro p a:hover,article p a:hover{text-decoration-color:currentColor}
 .pick .ico,.prompt .ico,.guide .ico{margin-left:auto;color:var(--control);width:16px}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="blackboard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Blackboard | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Predict which answers the next specialist will see when a cleaner marks an outdated entry instead of removing it.">
+  <link rel="canonical" href="https://agentology.org/lessons/blackboard/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Blackboard | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Predict which answers the next specialist will see when a cleaner marks an outdated entry instead of removing it.">
+  <meta property="og:url" content="https://agentology.org/lessons/blackboard/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/blackboard/","url":"https://agentology.org/lessons/blackboard/","name":"Blackboard | AI Agent Encyclopedia","description":"Predict which answers the next specialist will see when a cleaner marks an outdated entry instead of removing it.","inLanguage":"en","isAccessibleForFree":true,"teaches":"Predict which answers the next specialist will see when a cleaner marks an outdated entry instead of removing it."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Blackboard | AI Agent Encyclopedia</h1><p>Predict which answers the next specialist will see when a cleaner marks an outdated entry instead of removing it.</p><p>A blackboard is a shared workspace where specialists post partial solutions to a problem. Each contribution can change what another specialist does next. In the LbMAS design a controller reads the board and chooses which agents to activate for each round.</p><h2>How it works</h2><p>This illustration adapts the seating puzzle in Figure 1 of the LbMAS paper. Seven people sit around a circular table. No two of Pierre, Rosa and Thomas may sit together. Rotations count as the same seating. The following messages and choices of specialists are invented.</p><ol><li><strong>Post the problem</strong> · The controller gives the specialists access to the shared board. It posts the seating rules and asks a planner to propose a way to count valid arrangements.</li><li><strong>Propose a count</strong> · The planner posts a shortcut. Start with all 720 circular arrangements, then subtract the cases where the three named people form a single block.</li><li><strong>Record a provisional answer</strong> · A specialist estimates that 120 arrangements contain the block and posts 720 − 120 = 600. The controller asks a critic to check the reasoning.</li><li><strong>Find a counterexample</strong> · The critic points out that Pierre and Rosa could sit together while Thomas sits across the table. The shortcut misses this forbidden pair even if the block count is fixed. The critic posts the counterexample on the board.</li><li><strong>Replace the stale entry</strong> · The specialist seats the other four people around the table in six ways. For each arrangement, Pierre has four gaps to choose from, Rosa has three and Thomas has two. The specialist posts 6 × 4 × 3 × 2 = 144. The cleaner removes the superseded answer of 600.</li><li><strong>Check and stop</strong> · The decider verifies that the three named people occupy distinct gaps and that the calculation accounts for rotations. It returns 144. If the round limit arrives before verification, this illustration stops with the answer unresolved.</li></ol><h2>When to use it</h2><p>Use a blackboard when each specialist needs to see and build on partial work. A fixed sequence is simpler when every handoff is known in advance. One solver is usually enough for a straightforward calculation.</p><h2>Limitations</h2><p>In this LbMAS illustration, every selected agent reads the whole board. Leaving an obsolete answer there forces the next agent to distinguish old work from the correction. Give the cleaner a clear rule for superseded entries and stop when the decider validates the solution or the round budget expires.</p><h2>Related lessons</h2><ul><li><a href="/lessons/supervisor/">Supervisor</a></li><li><a href="/lessons/orchestrator-workers/">Orchestrator and workers</a></li><li><a href="/lessons/memory/">Agent memory</a></li><li><a href="/lessons/handoff/">Handoff</a></li></ul><h2>References</h2><p><a href="https://arxiv.org/pdf/2507.01701v1">Han and Zhang · Exploring Advanced LLM Multi-Agent Systems Based on Blackboard Architecture</a></p><p><a href="https://arxiv.org/pdf/2510.01285v2">Salemi et al. · LLM-Based Multi-Agent Blackboard System for Information Discovery in Data Science</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

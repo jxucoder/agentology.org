@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="sandboxing">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Sandboxing | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Identify which filesystem, process, and network permissions a sandbox restricts or leaves open, predict when an action crosses the sandbox boundary, and explain…">
+  <link rel="canonical" href="https://agentology.org/lessons/sandboxing/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sandboxing | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Identify which filesystem, process, and network permissions a sandbox restricts or leaves open, predict when an action crosses the sandbox boundary, and explain…">
+  <meta property="og:url" content="https://agentology.org/lessons/sandboxing/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/sandboxing/","url":"https://agentology.org/lessons/sandboxing/","name":"Sandboxing | AI Agent Encyclopedia","description":"Identify which filesystem, process, and network permissions a sandbox restricts or leaves open, predict when an action crosses the sandbox boundary, and explain…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Identify which filesystem, process, and network permissions a sandbox restricts or leaves open, predict when an action crosses the sandbox boundary, and explain why an in-process interpreter or host-process runner is not a security boundary."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Sandboxing | AI Agent Encyclopedia</h1><p>Identify which filesystem, process, and network permissions a sandbox restricts or leaves open, predict when an action crosses the sandbox boundary, and explain why an in-process interpreter or host-process runner is not a security boundary.</p><p>Sandboxing constrains the execution environment in which an agent runs code, shell commands, or computer actions by enforcing technical limits on filesystem access, spawned processes, OS resources, and outbound network connectivity. Real sandboxes rely on OS-level isolation (such as macOS Seatbelt, Linux bubblewrap, or the Windows sandbox), containers, or remote virtual machines, and any directory, secret, or network destination explicitly left inside that boundary remains reachable by the agent and its child processes.</p><h2>How it works</h2><p>Illustration: A local coding agent is asked to fix a failing unit test in a project repository. Success means the test suite passes without modifying files outside the repository or exposing local credentials. Environment: a developer workstation running an OS-level workspace-write sandbox (such as Seatbelt on macOS or bubblewrap on Linux) with outbound network access disabled by default and an on-request approval policy. Inputs: the bug report, repository files inside the workspace root, and test output. Actions and permissions: the agent and any subprocesses it spawns (such as git or pytest) may read and edit files inside the workspace root, cannot modify home-directory dotfiles or sibling repositories, cannot reach external hosts, and must pause for approval before crossing those limits.</p><ol><li><strong>Inspect and edit inside workspace</strong> · Actor: coding agent inside the workspace-write sandbox. Available information: repository source files and the failing test traceback. Decision and outcome: the agent reads the code and edits a source file inside the workspace root; because the write stays within the allowed directory, the sandbox permits it without prompting the user.</li><li><strong>Run tests as inherited subprocess</strong> · Actor: coding agent spawning the local test runner. Available information: the updated workspace files and already-installed local dependencies. Decision and outcome: the sandbox enforces the same filesystem and network limits on the spawned test process, so the tests run locally and pass while any attempt to write outside the workspace is blocked by the OS.</li><li><strong>Hit network boundary on extra package</strong> · Actor: coding agent attempting to fetch an uncached dependency. Available information: a package-install failure showing outbound network access is blocked inside the sandbox. Decision and outcome: the agent cannot reach the public internet on its own; under the on-request approval policy, the harness pauses and asks the user whether to approve a narrow exception or keep network access off.</li><li><strong>Verify and stop within boundary</strong> · Actor: user and coding agent. Available information: the passing test run and a diff confined to the workspace root. Decision and outcome: the user declines the network escalation because the fix already passes with local dependencies, and the run stops cleanly without widening sandbox permissions.</li></ol><h2>When to use it</h2><p>Use OS-level, container, or remote-VM sandboxing whenever an agent runs generated code, shell commands, or computer actions on untrusted inputs or valuable host environments. A simpler alternative, such as fixed narrow read-only tool calls or manual approval of every command, fits low-volume workflows that do not need arbitrary code or shell execution, whereas sandboxing lets routine in-boundary actions proceed autonomously while containing mistakes and prompt-injected commands.</p><h2>Limitations</h2><p>A sandbox only enforces the isolation boundary it actually implements: an in-process interpreter such as smolagents LocalPythonExecutor or a host-process runner such as OpenHands Process sandbox is not a security boundary and can be bypassed or reach any file the host user can access. Even real OS or container sandboxes still expose whatever writable roots, mounted files, API keys, or allowlisted network hosts are placed inside them, and missing kernel prerequisites or switching to full-access mode removes isolation; stop and require container or remote-VM isolation before executing untrusted code, and avoid placing unnecessary credentials or open outbound network access inside the sandbox.</p><h2>Related lessons</h2><ul><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/human-in-the-loop/">Human in the loop</a></li><li><a href="/lessons/agent/">AI agent</a></li></ul><h2>References</h2><p><a href="https://developers.openai.com/codex/concepts/sandboxing">OpenAI Developers: Sandbox (Codex documentation)</a></p><p><a href="https://openai.com/index/running-codex-safely/">OpenAI: Running Codex safely at OpenAI</a></p><p><a href="https://raw.githubusercontent.com/huggingface/smolagents/v1.26.2/README.md">Hugging Face smolagents: README (v1.26.2)</a></p><p><a href="https://huggingface.co/docs/smolagents/tutorials/secure_code_execution">Hugging Face smolagents: Secure code execution tutorial</a></p><p><a href="https://docs.openhands.dev/openhands/usage/runtimes/local">OpenHands Docs: Process Sandbox</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

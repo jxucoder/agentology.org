@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="subagents">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Subagents | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Explain how a subagent's separate context window keeps intermediate searches, file reads, and tool logs out of the lead agent, identify what information a…">
+  <link rel="canonical" href="https://agentology.org/lessons/subagents/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Subagents | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Explain how a subagent's separate context window keeps intermediate searches, file reads, and tool logs out of the lead agent, identify what information a…">
+  <meta property="og:url" content="https://agentology.org/lessons/subagents/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/subagents/","url":"https://agentology.org/lessons/subagents/","name":"Subagents | AI Agent Encyclopedia","description":"Explain how a subagent's separate context window keeps intermediate searches, file reads, and tool logs out of the lead agent, identify what information a…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Explain how a subagent's separate context window keeps intermediate searches, file reads, and tool logs out of the lead agent, identify what information a condensed return can omit, and decide when delegation isolates useful work and when it loses needed detail or costs more than doing the work inline."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Subagents | AI Agent Encyclopedia</h1><p>Explain how a subagent's separate context window keeps intermediate searches, file reads, and tool logs out of the lead agent, identify what information a condensed return can omit, and decide when delegation isolates useful work and when it loses needed detail or costs more than doing the work inline.</p><p>How can a coding agent investigate a large test log without carrying the whole log into its next decision? A subagent is a worker that handles a delegated task in its own context. The lead specifies what evidence it wants back, such as a short summary or a link to the full report.</p><h2>How it works</h2><p>Illustration: A lead coding agent is investigating why a build fails and expects the test suite to print thousands of lines. It writes a delegation message asking a subagent to run the suite and report only the failing tests with their error messages. The subagent starts with a fresh context that does not include the lead's conversation history, runs the suite, and accumulates the full log, stack traces, and file reads in its own window. It returns a short summary naming two failing tests and their errors. The lead reads that summary and never sees the full log. Later the lead needs the exact warning printed just before the first failure, which the summary omitted. Because that detail stayed in the subagent's context, the lead must resume the subagent, read its saved transcript, or rerun the suite, which shows both the benefit and the cost of the summary boundary.</p><ol><li><strong>Scope the delegation</strong> · The lead asks a fresh worker to run the suite in a test environment, report failing test names and messages, and leave the source files unchanged.</li><li><strong>Work in a separate window</strong> · The subagent starts in its own fresh, isolated context window and performs the searches, file reads, test runs, and tool calls there, so those intermediate tokens stay out of the lead agent's context.</li><li><strong>Condense the return</strong> · The subagent ends with a final message that contains the result in the requested format. Only that condensed result returns to the lead. For large artifacts such as code or reports, the subagent can store the output in a file and return a lightweight reference instead.</li><li><strong>Continue from the summary</strong> · The lead checks the two failures against the report. It can ask for the saved log if it needs more detail.</li><li><strong>Compare with inline work</strong> · If the task is quick and targeted, needs frequent back-and-forth, or shares significant context with other phases, the lead keeps the work in its own conversation instead of paying the extra prompt, token, and latency cost of a separate subagent.</li></ol><h2>When to use it</h2><p>Delegate a self-contained investigation if intermediate logs are large and a compact result will suffice. For a quick lookup or frequent back-and-forth, keep the work in the main conversation.</p><h2>Limitations</h2><p>A short report can omit crucial details. Specify required evidence and retain an accessible reference to the log. If the lead needs details it cannot recover, pause the diagnosis until it can check them.</p><h2>Related lessons</h2><ul><li><a href="/lessons/supervisor/">Supervisor</a></li><li><a href="/lessons/orchestrator-workers/">Orchestrator and workers</a></li><li><a href="/lessons/handoff/">Handoff</a></li><li><a href="/lessons/parallelization/">Parallelization</a></li></ul><h2>References</h2><p><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic Engineering, How we built our multi-agent research system</a></p><p><a href="https://code.claude.com/docs/en/sub-agents">Claude Code Docs, Create custom subagents</a></p><p><a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents">LangChain Docs, Subagents</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

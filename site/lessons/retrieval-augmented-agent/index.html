@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="retrieval-augmented-agent">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Retrieval-augmented agent | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Predict whether an agent should answer from retrieved passages, retrieve again, or decline to state a current fact when the retrieved evidence changes from a…">
+  <link rel="canonical" href="https://agentology.org/lessons/retrieval-augmented-agent/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Retrieval-augmented agent | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Predict whether an agent should answer from retrieved passages, retrieve again, or decline to state a current fact when the retrieved evidence changes from a…">
+  <meta property="og:url" content="https://agentology.org/lessons/retrieval-augmented-agent/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/retrieval-augmented-agent/","url":"https://agentology.org/lessons/retrieval-augmented-agent/","name":"Retrieval-augmented agent | AI Agent Encyclopedia","description":"Predict whether an agent should answer from retrieved passages, retrieve again, or decline to state a current fact when the retrieved evidence changes from a…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Predict whether an agent should answer from retrieved passages, retrieve again, or decline to state a current fact when the retrieved evidence changes from a current relevant document to an outdated, irrelevant, or missing one."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Retrieval-augmented agent | AI Agent Encyclopedia</h1><p>Predict whether an agent should answer from retrieved passages, retrieve again, or decline to state a current fact when the retrieved evidence changes from a current relevant document to an outdated, irrelevant, or missing one.</p><p>A retrieval-augmented agent decides when to look up external documents and checks whether they support its next answer or action. A search can return related text without answering the question.</p><h2>How it works</h2><p>In this illustration a reader asks which branch holds the large-print edition of a book. The library assistant has read-only access to a notices index that marks which notices are still in force. It cannot place a hold or change a notice.</p><ol><li><strong>Decide whether to retrieve</strong> · The assistant needs information missing from the chat, so it searches the index. If the reader had supplied the notice and asked for a shorter version, it could skip the search.</li><li><strong>Query the index</strong> · The index returns a 2024 notice naming West, a superseded 2019 notice naming East and a guide to large-print fonts.</li><li><strong>Check relevance and sufficiency</strong> · The guide does not mention a branch. The index marks the 2024 notice as still in force, so the assistant can use it to answer the question.</li><li><strong>Answer with grounded evidence</strong> · The assistant names West, cites the current notice and stops without placing a hold.</li><li><strong>Refine or refuse when evidence is missing</strong> · If the index contained only superseded notices, the assistant could try a narrower query. Without current evidence it would report that the location is unconfirmed.</li></ol><h2>When to use it</h2><p>Retrieve when the answer or next action depends on an external document that is not already available, such as a current notice, and when the returned passages can be checked for relevance and date. If the needed text is already in the prompt, or the request is a rewrite of supplied text, answering without retrieval is simpler. Self-RAG uses a personal summer-vacation essay as a prompt that does not require retrieval.</p><h2>Limitations</h2><p>The best match can still be out of date. Check that the source covers the requested edition and is current. If a second search still gives no support, say which fact remains unknown.</p><h2>Related lessons</h2><ul><li><a href="/lessons/memory/">Agent memory</a></li><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/react/">ReAct</a></li></ul><h2>References</h2><p><a href="https://arxiv.org/pdf/2005.11401v4">Lewis et al. · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></p><p><a href="https://arxiv.org/pdf/2310.11511v1">Asai et al. · Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="evaluation-harness/201">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Test before release | Agentology 201</title>
+  <meta name="description" content="Design a repeatable test that catches an incorrect side effect.">
+  <link rel="canonical" href="https://agentology.org/courses/201/evaluation-harness/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Test before release | Agentology 201">
+  <meta property="og:description" content="Design a repeatable test that catches an incorrect side effect.">
+  <meta property="og:url" content="https://agentology.org/courses/201/evaluation-harness/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/courses/201/evaluation-harness/","url":"https://agentology.org/courses/201/evaluation-harness/","name":"Test before release | Agentology 201","description":"Design a repeatable test that catches an incorrect side effect.","inLanguage":"en","isAccessibleForFree":true,"teaches":"Explain what an evaluation harness does across tasks and trials, distinguish it from the agent harness that drives execution, justify grading the final environment state instead of the agent's self-reported completion, and interpret how repeated trials and the choice between pass@k and pass^k change what a reported score means.","isPartOf":{"@id":"https://agentology.org/courses/201/"}}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Test before release | Agentology 201</h1><p>Design a repeatable test that catches an incorrect side effect.</p><p><a href="/courses/201/">Agentology 201</a> · <a href="/lessons/evaluation-harness/">Evaluation harness</a></p><p>An evaluation harness is the infrastructure that runs evaluations of an AI agent end to end: it provides each task's instructions and tools, starts every trial from a clean, isolated environment, runs the agent (the model together with its agent harness or scaffold), records the transcript of each trial, applies code-based, model-based, or human graders, and aggregates the results. Because an agent acts on its environment over many turns, the harness grades the outcome, meaning the final state of the environment, rather than the agent's own claim of success in the transcript. Since agent behavior varies between runs, the harness repeats each task over several trials and reports metrics such as pass@k, the chance that at least one of k trials succeeds, and pass^k, the chance that all k trials succeed.</p><h2>How it works</h2><p>Illustration: A flight-booking support agent is evaluated on 20 synthetic tasks. For each task the evaluation harness resets a copy of the booking database, gives the agent the task instructions and booking tools, and lets the agent harness run the tool-calling loop. When a trial ends, the harness stores the transcript and checks the outcome: whether the expected reservation exists in the database. In one trial the transcript ends with the agent saying the flight has been booked, but no reservation row exists, so the trial fails. Across 4 trials of a task the agent succeeds 3 times. If one working booking is enough, pass@4 credits the task because at least one trial succeeded; if the agent must book reliably every time, pass^4 does not, because not all 4 trials succeeded.</p><ol><li><strong>Define tasks and graders</strong> · Write each task as a single test with defined inputs and success criteria, and attach one or more graders: code-based checks such as unit tests or state checks, model-based rubric graders, or human review. A good task is one where two domain experts would independently reach the same pass or fail verdict, and a reference solution shows that the task is solvable and the graders are configured correctly.</li><li><strong>Reset an isolated environment</strong> · Start every trial from a clean environment so that leftover files, cached data, or resource exhaustion do not cause correlated failures or give an unfair advantage, such as an agent reading the git history left by earlier trials. Keep the agent in the evaluation close to the agent used in production, because the score reflects the model and its agent harness working together.</li><li><strong>Run the trial and record the transcript</strong> · Let the agent harness drive the agent loop of tool calls and reasoning until the trial ends, while the evaluation harness records the transcript, also called a trace or trajectory: the complete record of outputs, tool calls, reasoning, intermediate results, and other interactions.</li><li><strong>Grade the outcome, not the claim</strong> · Inspect the outcome, the final state of the environment at the end of the trial, such as a reservation in a database, passing unit tests on the patched codebase, or a resolved ticket. An agent can say the flight has been booked when no reservation exists, so grade what the agent produced in the environment rather than what it reported, and read transcripts to tell genuine agent mistakes from broken graders.</li><li><strong>Repeat trials and aggregate</strong> · Run each task over multiple independent trials and aggregate per-trial results. Report pass@k when at least one success in k attempts is what matters, and pass^k when every attempt must succeed. At k = 1 the two are identical; as k grows, pass@k rises toward certainty while pass^k falls, so state which metric and which k a score uses.</li></ol><h2>When to use it</h2><p>Use a harness for repeated comparisons when an agent takes several actions or changes an environment. Grade the final state directly when possible. For one deterministic transformation, a unit test with known input and expected output is simpler.</p><h2>Limitations</h2><p>A harness measures only what its tasks and graders capture. Ambiguous task specifications, rigid grading that rejects valid variations, graders that can be bypassed, or an agent harness that constrains the model can lower scores without reflecting agent ability, and shared state between trials can inflate or deflate them. Grading the outcome does not make a grader complete: a final-state check can miss policy violations along the way, and agents can find creative solutions that fail an evaluation as written yet serve the user better. Single-run scores hide run-to-run variation, pass@k and pass^k answer different questions, and automated evaluations complement rather than replace production monitoring, user feedback, and human review.</p><h2>Related lessons</h2><ul><li><a href="/lessons/agent/">AI agent</a></li><li><a href="/lessons/evaluator-optimizer/">Evaluator and optimizer</a></li><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/self-evolving/">Self-evolving agents</a></li></ul><h2>References</h2><p><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic, Demystifying evals for AI agents</a></p><p><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Anthropic, Effective harnesses for long-running agents</a></p><p><a href="https://arxiv.org/pdf/2406.12045">Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan, tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</a></p><p><a href="https://arxiv.org/pdf/2310.06770">Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik Narasimhan, SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

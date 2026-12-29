@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="prompt-caching">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Prompt caching | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Given an agent's prompt layout across turns, identify which prefix can be reused from the cache, predict whether a change such as a new timestamp, a reordered…">
+  <link rel="canonical" href="https://agentology.org/lessons/prompt-caching/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Prompt caching | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Given an agent's prompt layout across turns, identify which prefix can be reused from the cache, predict whether a change such as a new timestamp, a reordered…">
+  <meta property="og:url" content="https://agentology.org/lessons/prompt-caching/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/prompt-caching/","url":"https://agentology.org/lessons/prompt-caching/","name":"Prompt caching | AI Agent Encyclopedia","description":"Given an agent's prompt layout across turns, identify which prefix can be reused from the cache, predict whether a change such as a new timestamp, a reordered…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Given an agent's prompt layout across turns, identify which prefix can be reused from the cache, predict whether a change such as a new timestamp, a reordered tool list, a rewritten earlier turn, or an expired entry breaks the cache hit, and reorder the prompt so stable content comes first and changing content last."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Prompt caching | AI Agent Encyclopedia</h1><p>Given an agent's prompt layout across turns, identify which prefix can be reused from the cache, predict whether a change such as a new timestamp, a reordered tool list, a rewritten earlier turn, or an expired entry breaks the cache hit, and reorder the prompt so stable content comes first and changing content last.</p><p>Prompt caching lets a model provider reuse the work it already did on the unchanged beginning of a prompt. When the model processes input tokens it computes intermediate key-value (KV) states; the cache keeps those states for a reusable prefix, so a later request whose prefix matches exactly can read the saved state instead of processing those tokens again, while still processing any new input. In an agent loop the prefix usually holds the tool definitions, system instructions, reference documents, and the conversation so far, and each turn appends the model's reply, tool calls, and tool results, so the reusable prefix grows as the run continues. Because matching starts at the first token, providers render requests in a fixed order, tools before system content before messages on Anthropic's API, and advise putting stable content first and changing content, such as timestamps or the current question, last. Cached input is much cheaper and faster to process than uncached input, but on some APIs writing a prefix to the cache costs more than ordinary input, so caching pays off when a prefix is reused.</p><h2>How it works</h2><p>Illustration: A support agent sends the same four tool definitions, a fixed system prompt, and a policy handbook on every turn, followed by the conversation so far. On turn 1 the provider processes the whole prompt and writes the prefix through the end of the stable content to the cache. On turn 2 the application appends the model's reply, a tool result, and the user's next message without changing anything earlier, so the provider reads the cached prefix and processes only the appended tokens. On turn 3 a developer adds the current time to the top of the system prompt. The prefix now differs near its start, the cached entry no longer matches, and the whole prompt is processed and written again. Moving the time into the latest user message restores the hit on the next turn.</p><ol><li><strong>Lay out stable content first</strong> · Arrange each request so content that stays the same across turns comes first: tool definitions in a fixed order, then the system or developer instructions, then shared reference material, then the append-only conversation history. Put volatile items, such as the current time, request IDs, per-turn state, or the newest question, at the end.</li><li><strong>Write the prefix on the first request</strong> · On the first request the provider processes the prompt and stores the KV states for the prefix up to a cache breakpoint, provided the prefix meets the model's minimum cacheable length. Anthropic writes an entry only at a breakpoint, either placed with cache_control or chosen automatically at the last cacheable block; OpenAI and Gemini also cache automatically on supported models.</li><li><strong>Append the next turn and read the hit</strong> · The next turn resends the same tools, instructions, and earlier messages unchanged and appends the new assistant output, tool results, and user message. The provider finds the longest matching cached prefix, reads its saved state, and processes only the tokens after it, which lowers input cost and the time before the response starts.</li><li><strong>Check what changed the prefix</strong> · If the cached-token count drops, look for a change at or before the breakpoint: edited or reordered tool definitions, a changed system prompt, a timestamp or session ID near the top, an earlier turn that was rewritten, shortened, or summarized, or changed settings such as tool choice or reasoning effort. Because the prefix is matched from the start, a change invalidates the cache from that point onward, and a change to tool definitions invalidates everything after them.</li><li><strong>Account for expiry and economics</strong> · A matching prefix can still miss if its entry expired or was evicted, so keep requests that share a prefix close together in time or choose a longer lifetime when one is offered. Compare cache reads, cache writes, and uncached input tokens in the usage fields, and judge caching by total input cost and latency over the whole run rather than by one request.</li></ol><h2>When to use it</h2><p>Cache a stable, substantial prefix when many requests reuse it. For a short, one-time prompt, sending it directly is simpler. Compare actual token charges and latency before choosing an explicit caching policy.</p><h2>Limitations</h2><p>A change early in a prefix can prevent reuse of the material that follows it. Compaction, a new timestamp or a changed tool definition can all move that boundary. Providers differ in how they store and expire entries. Measure cache hits on the requests your application sends.</p><h2>Related lessons</h2><ul><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/memory/">Agent memory</a></li><li><a href="/lessons/agent/">AI agent</a></li><li><a href="/lessons/react/">ReAct</a></li></ul><h2>References</h2><p><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic · Prompt caching</a></p><p><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching">Anthropic · Tool use with prompt caching</a></p><p><a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI · Prompt caching</a></p><p><a href="https://developers.openai.com/api/docs/guides/keep-prefix-unchanged">OpenAI · Keep the prefix unchanged</a></p><p><a href="https://ai.google.dev/gemini-api/docs/caching">Google · Context caching (Gemini API)</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

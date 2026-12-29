@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-route="agent-skills">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Agent Skills | AI Agent Encyclopedia | Agentology</title>
+  <meta name="description" content="Given a set of procedures and an agent, trace how a skill moves through the three tiers of progressive disclosure, and decide whether a procedure belongs in…">
+  <link rel="canonical" href="https://agentology.org/lessons/agent-skills/">
+  <meta property="og:site_name" content="Agentology">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Agent Skills | AI Agent Encyclopedia | Agentology">
+  <meta property="og:description" content="Given a set of procedures and an agent, trace how a skill moves through the three tiers of progressive disclosure, and decide whether a procedure belongs in…">
+  <meta property="og:url" content="https://agentology.org/lessons/agent-skills/">
+  <meta property="og:image" content="https://agentology.org/assets/agentology/preview.png">
+  <meta property="og:image:alt" content="Agentology Möbius logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","@id":"https://agentology.org/lessons/agent-skills/","url":"https://agentology.org/lessons/agent-skills/","name":"Agent Skills | AI Agent Encyclopedia","description":"Given a set of procedures and an agent, trace how a skill moves through the three tiers of progressive disclosure, and decide whether a procedure belongs in…","inLanguage":"en","isAccessibleForFree":true,"teaches":"Given a set of procedures and an agent, trace how a skill moves through the three tiers of progressive disclosure, and decide whether a procedure belongs in always-loaded instructions, in a skill, or in a separate callable tool."}</script>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="colors.css?v=9">
+  <script defer src="colors.js"></script>
+  <link rel="stylesheet" href="wiki.css?v=14">
+  <link rel="stylesheet" href="flow.css?v=6">
+  <link rel="stylesheet" href="metrics.css">
+  <link rel="stylesheet" href="history-pages.css">
+  <script defer src="kinetic/affiliations.js"></script>
+  <script defer src="kinetic/records.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="kinetic/explore.js?v=3"></script>
+  <script defer src="patterns.js"></script>
+  <script defer src="profiles.js"></script>
+  <script defer src="metrics.js"></script>
+  <script defer src="history-pages.js?v=2"></script>
+  <script defer src="color-guide.js?v=2"></script>
+  <script defer src="paper-models.js?v=4"></script>
+  <script defer src="flow-scene.js?v=4"></script>
+  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow.js?v=4"></script>
+  <script defer src="kinetic/particles.js?v=12"></script>
+  <script defer src="logo-loop.js?v=12"></script>
+  <link rel="stylesheet" href="learning.css">
+  <script defer src="curriculum.js"></script>
+  <script defer src="learning.js?v=2"></script>
+  <script defer src="routes.js"></script>
+  <script defer src="analytics.js"></script>
+  <script defer src="wiki.js?v=14"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="mast"><div class="frame">
+    <div class="brand"><button id="menu" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"></button>
+      <a href="#home"><img src="assets/agentology/agentology-lockup.svg" width="176" height="34" alt="Agentology"></a>
+    </div>
+    <button id="search" aria-label="Search Agentology"></button>
+    <div class="tools">
+      <button id="random" title="Random article" aria-label="Random article"></button>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
+    </div>
+  </div></header>
+  <div id="settings" popover>
+    <strong>Text size</strong><div id="sizes"><button>Small</button><button>Standard</button><button>Large</button></div>
+    <strong>Page color</strong><div id="colors"><button>White</button><button>Paper</button></div>
+  </div>
+  <div class="frame layout">
+    <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
+    <nav id="sidebar" aria-label="Encyclopedia"></nav>
+    <main id="content" tabindex="-1"><article><h1>Agent Skills | AI Agent Encyclopedia</h1><p>Given a set of procedures and an agent, trace how a skill moves through the three tiers of progressive disclosure, and decide whether a procedure belongs in always-loaded instructions, in a skill, or in a separate callable tool.</p><p>When should an agent load a specialized procedure? An Agent Skill packages instructions in a directory containing a SKILL.md file, with optional scripts, references and other resources. The file starts with a name and description in YAML frontmatter. Progressive disclosure lets the agent use that short description to decide when to load the full instructions.</p><h2>How it works</h2><p>Illustration: A support-desk agent has twelve installed skills, including refund-forms, invoice-export, and account-recovery. At startup its context holds the core system prompt, the user's message, and only the name and description of each skill. A user asks the agent to fill in a refund form in a PDF. The description of refund-forms matches, so the agent reads refund-forms/SKILL.md, whose body points to forms.md for field-by-field filling and to a script that extracts form fields. The agent reads forms.md because this task fills a form, and it runs the extraction script without loading the script's source into context. The other eleven skills remain as names and descriptions only. If the user had instead asked a general question that matched no description, no skill body would load.</p><ol><li><strong>Package the procedure</strong> · A skill author puts a procedure in a directory whose SKILL.md begins with YAML frontmatter. The open specification requires name (at most 64 characters, matching the directory name) and description (at most 1024 characters, saying what the skill does and when to use it), and allows optional scripts, references, and assets directories. The description matters most for discovery, because the agent uses it to decide whether the skill fits the current task.</li><li><strong>Disclose only the catalog</strong> · At startup the harness loads only the name and description of each available skill, placing the catalog in the system prompt or in the description of a skill-activation tool. The client implementation guide estimates about 50 to 100 tokens per skill for this tier. The full instructions stay on disk, outside the context.</li><li><strong>Activate the matching skill</strong> · When a task matches a skill's description, or when a user invokes the skill by name, the agent loads the full SKILL.md into context, by reading the file with a file-reading tool or by calling a dedicated activation tool. This is the second tier. The specification recommends keeping the instructions under 5000 tokens and the file under 500 lines, moving detailed reference material into separate files.</li><li><strong>Read or run bundled resources on demand</strong> · If the instructions reference other files, the agent reads a reference document only when that part of the task needs it, and it can run a bundled script with an execution tool it already has. A script can run without its source being loaded into context, which suits deterministic steps such as extracting PDF form fields. These resources are the third tier and beyond.</li><li><strong>Keep the loaded instructions effective</strong> · Once loaded, a skill's instructions stay in the conversation across later turns, so every line is a recurring token cost, and the harness does not re-read the file on later turns. After the conversation is compacted, part of a loaded skill can be dropped or shortened, so important instructions belong near the top of SKILL.md and a skill may need to be invoked again. A rule that must hold every time is better enforced outside the skill, for example by a hook.</li></ol><h2>When to use it</h2><p>Use a skill when you keep pasting the same instructions, checklist, or multi-step procedure into chat, or when a section of always-loaded instructions has grown into a procedure rather than a fact. Skills fit procedures that are long, reused, specific to a team, product, or domain, and relevant to only some requests, and that should be versioned as files and shared across sessions or across skills-compatible harnesses. They also fit procedures with branches used only sometimes, such as form filling, which can live in a linked file read only for that branch. Keep short facts and rules that must apply on every turn in the system prompt or another always-loaded instruction file. Build or expose a separate tool when the agent lacks a callable operation, with defined inputs and outputs that the application executes, rather than when it lacks instructions for using operations it already has.</p><h2>Limitations</h2><p>A vague description can keep a useful skill from being selected. Keep essential rules available on every turn. Review the skill’s instructions, scripts and requested tool permissions before enabling it.</p><h2>Related lessons</h2><ul><li><a href="/lessons/tool-use/">Tool use</a></li><li><a href="/lessons/memory/">Agent memory</a></li><li><a href="/lessons/agent/">AI agent</a></li></ul><h2>References</h2><p><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Anthropic Engineering · Equipping agents for the real world with Agent Skills</a></p><p><a href="https://agentskills.io/home">Agent Skills open standard · Overview</a></p><p><a href="https://agentskills.io/specification">Agent Skills open standard · Specification</a></p><p><a href="https://agentskills.io/client-implementation/adding-skills-support">Agent Skills open standard · How to add skills support to your agent</a></p><p><a href="https://code.claude.com/docs/en/skills">Claude Code Docs · Extend Claude with skills</a></p></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+  </div>
+  <dialog aria-label="Search Agentology" id="finder">
+    <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>
+    <div id="results"></div>
+  </dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

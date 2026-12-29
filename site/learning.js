@@ -9,7 +9,7 @@ function createLearning({topics,checks,load,store,icon,escape,link,more,notice})
   const score=n=>courses[n].lessons.filter(([id])=>completed(n,id)).length;
   const resume=n=>{const next=remaining(n);return next?next[0]+'/'+n:n;};
   const action=n=>completed(n,'final')?'Review course':!remaining(n)?'Final challenge':score(n)?'Continue':'Start';
-  const save=(n,id)=>{done.add(n+'/'+id);store('course-v1',[...done]);};
+  const save=(n,id)=>{if(!completed(n,id))siteMetrics.complete();done.add(n+'/'+id);store('course-v1',[...done]);};
   const route=(id,n)=>numbers.includes(n)&&courses[n].lessons.some(([k])=>k===id)?n:null;
   const number=i=>String(i+1).padStart(2,'0');
   function paths(){
@@ -112,7 +112,7 @@ function createLearning({topics,checks,load,store,icon,escape,link,more,notice})
     select.onchange=()=>{area.value=prompt(p,select.value,n);status.textContent='';};
     select.onchange();
     root.querySelector('button').onclick=async()=>{
-      try{await navigator.clipboard.writeText(area.value);status.textContent='Copied. Paste into your assistant.';}
+      try{await navigator.clipboard.writeText(area.value);siteMetrics.copied();status.textContent='Copied. Paste into your assistant.';}
       catch{area.focus();area.select();status.textContent='Text selected. Use your device’s Copy command.';}
     };
   }
