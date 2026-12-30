@@ -1,9 +1,20 @@
-// Send only fixed public paths and event names. Never send form inputs or URLs.
+// Respect privacy signals before loading either analytics service.
 const siteMetrics=(()=>{
   const endpoint='https://agentology-metrics.edamame-labs.workers.dev';
+  function disabled(){
+    return location.origin!=='https://agentology.org'||navigator.globalPrivacyControl||navigator.doNotTrack==='1';
+  }
+  if(!disabled()){
+    const beacon=document.createElement('script');
+    beacon.type='module';
+    beacon.src='https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.setAttribute('data-cf-beacon',JSON.stringify({token:'7461c25a87174d7482a0f598312087c1'}));
+    document.head.append(beacon);
+  }
+  // Our D1 counter receives only fixed public paths and event names.
   let current='',last='';
   function count(event){
-    if(!current||location.origin!=='https://agentology.org'||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+    if(!current||disabled())return;
     fetch(endpoint+'/'+event+current,{method:'POST',mode:'no-cors',credentials:'omit',
       keepalive:true,referrerPolicy:'origin'}).catch(()=>{});
   }
