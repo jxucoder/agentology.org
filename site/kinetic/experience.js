@@ -77,7 +77,10 @@ field.onpointerup=e=>{
   if(drag&&Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<6){
     if(progress===2){
       const selection=pickNode(e.clientX,e.clientY);
-      if(selection)read(selection);
+      if(selection){
+        if(parent!==window)parent.postMessage('graph-selection',location.origin);
+        read(selection);
+      }
       else dismiss();
     }
   }

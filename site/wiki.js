@@ -258,6 +258,7 @@ function bindTopic(p,n){
     $$('.options button').forEach((b,j)=>{
       b.classList.toggle('right',j===answer);b.classList.toggle('wrong',j===i&&i!==answer);
     });
+    siteMetrics.quiz?.(i===answer);
     if(i===answer)study.mark(p,n);
     $('#reason').textContent=(i===answer?'Correct. ':'Take another look. ')+reason;
   });

@@ -147,11 +147,12 @@ function createLearning({topics,checks,load,store,icon,escape,link,more,notice})
     const filter=document.querySelector('#resource-type');
     if(filter)filter.onchange=()=>document.querySelectorAll('[data-kind]').forEach(el=>el.hidden=filter.selectedIndex!==0&&el.dataset.kind!==filter.value);
     const print=document.querySelector('#print-activity');
-    if(print)print.onclick=()=>window.print();
+    if(print)print.onclick=()=>{siteMetrics.print?.();window.print();};
     const reset=document.querySelector('#reset-course');
     if(reset)reset.onclick=()=>{for(const entry of done)if(entry.startsWith(key+'/'))done.delete(entry);store('course-v1',[...done]);render();notice('Course progress cleared.');};
     document.querySelectorAll('#final-check button').forEach((b,i)=>b.onclick=()=>{
       const correct=i===courses[key].challenge[3];
+      siteMetrics.quiz?.(correct);
       if(correct)save(key,'final');
       document.querySelector('#final-result').innerHTML=correct?finish(key):'<p>Try again. '+courses[key].challenge[4]+'</p>';
     });

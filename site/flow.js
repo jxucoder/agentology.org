@@ -242,7 +242,7 @@ const FlowLab=(()=>{
       if(disposed||!onscreen)return;
       if(playing&&!document.hidden&&!document.querySelector('dialog[open]')){
         if(stamp)pos+=Math.min(120,now-stamp)/4350*speed;
-        if(pos>=data.steps.length){pos=data.steps.length;run(false);}
+        if(pos>=data.steps.length){pos=data.steps.length;run(false);siteMetrics.finish?.();}
         else{sync();draw();}
       }
       stamp=now;
@@ -261,8 +261,8 @@ const FlowLab=(()=>{
     function seek(p){
       pos=Math.max(0,Math.min(data.steps.length,p));pick=null;animate(false);
     }
-    play.onclick=()=>animate(!playing);
-    scenario.onchange=()=>{select();animate(false);};
+    play.onclick=()=>{if(!playing)siteMetrics.play?.();animate(!playing);};
+    scenario.onchange=()=>{siteMetrics.scenario?.();select();animate(false);};
     prev.onclick=()=>seek(index()-1+.45);
     next.onclick=()=>seek(index()+1+.45);
     el('.flow-reset').onclick=()=>{turn=0;seek(0);};
