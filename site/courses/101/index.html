@@ -36,16 +36,17 @@
   <script defer src="color-guide.js?v=2"></script>
   <script defer src="paper-models.js?v=4"></script>
   <script defer src="flow-scene.js?v=4"></script>
-  <script defer src="flow-examples.js?v=5"></script>
+  <script defer src="flow-examples.js?v=7"></script>
   <script defer src="flow.js?v=4"></script>
   <script defer src="kinetic/particles.js?v=12"></script>
   <script defer src="logo-loop.js?v=12"></script>
-  <link rel="stylesheet" href="learning.css">
+  <link rel="stylesheet" href="learning.css?v=4">
   <script defer src="curriculum.js"></script>
-  <script defer src="learning.js?v=2"></script>
+  <script defer src="learning.js?v=6"></script>
+  <script defer src="playgrounds.js?v=1"></script>
   <script defer src="routes.js"></script>
   <script defer src="analytics.js"></script>
-  <script defer src="wiki.js?v=14"></script>
+  <script defer src="wiki.js?v=17"></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to article</a>
@@ -56,7 +57,7 @@
     <button id="search" aria-label="Search Agentology"></button>
     <div class="tools">
       <button id="random" title="Random article" aria-label="Random article"></button>
-      <a href="#saved" title="Reading list" aria-label="Reading list" id="readingList"></a>
+      <a href="#saved" title="Reading list" aria-label="Reading list" id="saved-link"></a>
       <button id="typeSize" aria-label="Reading settings" title="Reading settings" popovertarget="settings">Aa</button>
     </div>
   </div></header>
@@ -67,7 +68,7 @@
   <div class="frame layout">
     <button id="veil" aria-label="Close navigation" tabindex="-1"></button>
     <nav id="sidebar" aria-label="Encyclopedia"></nav>
-    <main id="content" tabindex="-1"><article><h1>Agentology 101 | How agents work</h1><p>Explain how an agent chooses its next action and when it should ask for help. No programming experience needed.</p><ol><li><a href="/courses/101/agent/">What makes something an agent?</a></li><li><a href="/courses/101/tool-use/">How does an agent check a fact?</a></li><li><a href="/courses/101/memory/">What should it remember?</a></li><li><a href="/courses/101/react/">When should it search again?</a></li><li><a href="/courses/101/plan-and-execute/">Can a plan change halfway through?</a></li><li><a href="/courses/101/orchestrator-workers/">How do agents share a job?</a></li><li><a href="/courses/101/error-recovery-and-retries/">What if a tool stops responding?</a></li><li><a href="/courses/101/human-in-the-loop/">When does a person decide?</a></li></ol></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
+    <main id="content" tabindex="-1"><article><h1>Agentology 101 | How agents work</h1><p>Explain how an agent chooses its next action and when it should ask for help. No programming experience needed.</p><p>Maya asks Milo to find a quiet table for six on Saturday at 7 pm. Alder Bistro has seats but a loud private party. What should Milo do?</p><ol><li><a href="/courses/101/agent/">What makes something an agent?</a></li><li><a href="/courses/101/tool-use/">How does an agent check a fact?</a></li><li><a href="/courses/101/memory/">What should it remember?</a></li><li><a href="/courses/101/react/">When should it search again?</a></li><li><a href="/courses/101/plan-and-execute/">Can a plan change halfway through?</a></li><li><a href="/courses/101/orchestrator-workers/">How do agents share a job?</a></li><li><a href="/courses/101/error-recovery-and-retries/">What if a tool stops responding?</a></li><li><a href="/courses/101/human-in-the-loop/">When does a person decide?</a></li></ol></article><footer><a href="/">Learn AI Agents</a> · <a href="/courses/">Free AI Agent Courses for Beginners and Developers</a> · <a href="/encyclopedia/">AI Agent Encyclopedia</a> · <a href="/labs/">Interactive AI Agent Labs</a> · <a href="/resources/">AI Agent Courses, Guides, Books and Research</a> · <a href="/agents/">AI Agent Directory</a> · <a href="/patterns/">AI Agent Design Patterns</a> · <a href="/emerging-agents/">Emerging AI Agents</a> · <a href="/kids/">AI Agents for Kids</a> · <a href="/high-school/">AI Agents for High School</a> · <a href="/educators/">Teaching AI Agents</a> · <a href="/about/">About Agentology</a></footer></main>
   </div>
   <dialog aria-label="Search Agentology" id="finder">
     <div class="query"><input type="search" placeholder="Search agents, patterns, papers…" aria-label="Search agents, patterns, papers" autocomplete="off"><button>Esc</button></div>

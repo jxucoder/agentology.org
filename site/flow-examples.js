@@ -67,20 +67,25 @@ const FlowExamples=(()=>{
     s('Skip the attachment','1','Procedure only','Loaded|Answering|On disk','The instructions already explain the procedure. The agent answers without opening the field mapping.')
   ]);
 
-  example('background-agents','Migrate a retry helper','line',[
-    role('user','Engineer','Delegates a bounded change and reviews the returned evidence.'),
-    role('code','Agent','Edits a separate branch while the engineer is away.'),
-    role('screen','Runner','Installs dependencies and runs checks in an isolated environment.')
-  ],['Dependencies installed','Install blocked'],'Change the runner setup and compare what the reviewer can verify.',[
-    s('Delegate','01','Migration','In meeting|Planning|Isolated','Before a meeting, the engineer requests a library migration on a separate branch with passing tests.'),
-    s('Prepare the runner','12','Setup','In meeting|Waiting|Installing','The agent requests the required library in a fresh environment with limited network access.')
+  example('background-agents','Cancel background report R7','line',[
+    role('user','User','Delegates report R7, moves on, and may later send Cancel R7. Cannot stop W1 directly or rewrite completed history.'),
+    role('lead','Coordinator','Owns R7 status and official publication. Launches W1, gates late drafts, and records completion, quarantine, or cancellation.'),
+    role('code','Worker W1','Runs asynchronously on the read-only Q3 ledger snapshot and checks cancellation only between major stages. Cannot publish directly.')
+  ],['Cancel recorded first','Result arrives first'],'Swap the arrival order of Cancel R7 and R7 draft. Watch what the coordinator accepts and what worker W1 actually knows.',[
+    s('Delegate R7','01','Report R7','Detaching|Assigning|Idle','The user requests quarterly inventory report R7 on the Q3 ledger snapshot and moves on.'),
+    s('Work asynchronously','12','Run W1 (Q3)','Away|Running|Formatting','The coordinator launches worker W1 in an isolated read-only workspace. W1 enters final formatting and checks cancellation only between major stages.')
   ],[
-    s('Work remotely','21','Library ready','In meeting|Editing|Ready','The install succeeds. The agent updates the retry helper in the remote checkout.'),
-    s('Verify the change','12','Run tests','In meeting|Testing|Running','The runner tests the branch while the engineer continues the meeting.'),
-    s('Return evidence','10','Diff + logs','Reviewing|Done|Passed','The engineer can inspect the diff and passing logs before deciding whether to merge.')
+    s('Record cancel request','01','Cancel R7','Waiting|Cancel requested|Unaware','The Q3 ledger was replaced, so the user sends Cancel R7. The coordinator records cancel_requested while W1 finishes formatting unaware.'),
+    s('Signal worker','12','Cancel signal','Waiting|Cancel requested|Unaware','The coordinator dispatches a cooperative cancel signal to W1. Accepting the cancel request does not prove W1 has stopped.'),
+    s('Late draft arrives','21','R7 draft','Waiting|Cancel requested|Submitted','Before checking the signal, W1 finishes formatting and submits R7 draft believing its run is still active.'),
+    s('Gate and quarantine','12','Draft rejected','Waiting|Cancel requested|Blocked','The coordinator sees cancel_requested, refuses publication, quarantines the late draft tagged post-cancellation, and tells W1 to stop.'),
+    s('Acknowledge stop','21','Stopped','Waiting|Cancelled|Stopped','W1 cleans up its temporary workspace, acknowledges cancellation, and stops. The coordinator transitions R7 to terminal cancelled.'),
+    s('Notify user','10','Cancelled','Notified|Cancelled|Stopped','The coordinator confirms that R7 closed as cancelled with nothing published, leaving any report on the replacement ledger for a new run.')
   ],[
-    s('Report a blocker','21','Install error','In meeting|Blocked|Failed','Setup fails. The test suite never starts.'),
-    s('Hold the change','10','Setup log','Reviewing|Stopped|No tests','The engineer receives the setup log and requests a corrected environment and a fresh run.')
+    s('Draft arrives early','21','R7 draft','Away|Checking|Submitted','While R7 is still marked running, W1 finishes formatting and submits R7 draft to the coordinator.'),
+    s('Accept and publish','12','Accepted','Away|Completed|Done','Because no cancellation is recorded, the coordinator accepts R7 draft, publishes the report to the official board, marks R7 completed, and replies Accepted to W1.'),
+    s('Late cancel arrives','01','Cancel R7','Asking|Completed|Done','Moments later, the user sends Cancel R7 because the Q3 ledger was replaced. R7 is already completed.'),
+    s('Keep history','10','Already completed','Notified|Completed|Done','The coordinator keeps R7 marked completed, logs the late cancel reason without erasing history, and offers a fresh run for the replacement ledger.')
   ]);
 
   example('blackboard','Check a seating plan','fork',[
@@ -188,21 +193,23 @@ const FlowExamples=(()=>{
     s('Decline the lookup','10','Cap is 4','Replanning|Denied|Idle','The application declines the call. A cheaper lookup could fit while protecting the report.')
   ]);
 
-  example('error-recovery-and-retries','Recover from a timeout','line',[
-    role('agent','Assistant','Needs the outcome of a reservation request.'),
-    role('clock','Retry rule','Checks the kind of action, attempts remaining and time left.'),
-    role('folder','Catalog','May have completed an operation even when its reply was lost.')
-  ],['Read a reservation','Create a reservation'],'Switch from a read to a write. A timeout tells you the reply is missing, but what about the operation?',[
-    s('Wait for a reply','12','Request','Waiting|Attempt 1|Busy','The catalog receives a reservation request. Its reply fails to arrive within one second.'),
-    s('Check safety','1','Timeout','Waiting|Checking|Unknown','One attempt remains before the deadline. The application first checks whether repetition is safe.')
+  example('error-recovery-and-retries','Reconcile reservation T-408','line',[
+    role('sheet','Ticket T-408','Holds the local pending marker req-408 and final confirmation or hold status. Cannot observe the booking service directly.'),
+    role('agent','Support agent','Records pending req-408, submits one non-deduplicated createReservation call, restarts after a lost reply, and reconciles via read-only lookup.'),
+    role('screen','Booking service','Handles createReservation without deduplication and serves read-only lookups. Its commit state is unobserved across a lost reply.')
+  ],['Lookup confirms R-9104','Lookup stays unavailable'],'Change the post-restart lookup outcome. A lost reply never justifies a second booking when the service cannot deduplicate requests.',[
+    s('Save pending note','10','Pending req-408','Pending|Recording|Idle','Before calling the booking service, the support agent saves pending marker req-408 for Room B3 (Tuesday at 2 pm) on ticket T-408.'),
+    s('Send and lose reply','12','Create (req-408)','Pending|Restarting|Unobserved','The agent sends one createReservation request with marker req-408. The reply drops before arrival and the agent restarts; commit state is unobserved.'),
+    s('Restore as unknown','01','Pending (no ID)','Pending|Unknown|Unobserved','After restarting, the agent reads ticket T-408 and finds req-408 still pending with no confirmation ID. It blocks rebooking because outcome is unknown.'),
+    s('Run read-only lookup','12','Lookup 1/2','Pending|Reconciling|Checking','Instead of resending createReservation, the agent runs a safe read-only lookup for ticket T-408 and marker req-408 (read budget: up to 2 attempts).')
   ],[
-    s('Back off','1','Short delay','Waiting|Delaying|Ready','A lookup is read-only. A brief randomized wait spreads out retries.'),
-    s('Try once more','12','Read ID','Waiting|Attempt 2|Reading','Time remains for one more lookup.'),
-    s('Receive the record','21','Confirmed','Waiting|Verified|Done','The second lookup returns the reservation.'),
-    s('Report status','10','Confirmed','Answering|Done|Done','The assistant reports the confirmed status and stops.')
+    s('Verify matching record','21','R-9104 (req-408)','Pending|Verified|Found','The booking service returns active reservation R-9104 for Room B3 carrying T-408 and req-408, confirming this request took effect rather than another booking.'),
+    s('Save ID and stop','10','Confirmed R-9104','Confirmed|Verified|Found','The agent records confirmation R-9104 on ticket T-408, sends no second createReservation call, and stops.')
   ],[
-    s('Check for a write','12','Read only','Waiting|Reconciling|Checking','This request created a reservation. The system cannot deduplicate it, so the application checks for an existing record first.'),
-    s('Hold the retry','10','Uncertain','Escalating|Paused|Unknown','The result is still unclear. The assistant seeks help instead of risking a duplicate reservation.')
+    s('First lookup times out','1','Read 1/2 timeout','Pending|Retrying|Unknown','The first read-only lookup times out. Because lookups are read-only and one attempt remains, the agent waits a brief randomized delay.'),
+    s('Retry read-only lookup','12','Lookup 2/2','Pending|Retrying|Checking','The agent sends its second and final read-only lookup for T-408 and req-408. Still no second createReservation call is sent.'),
+    s('Lookup stays unavailable','21','Unavailable','Pending|Blocked|Failed','The service reports that the second lookup is unavailable and the read budget is exhausted. The booking service cannot deduplicate writes, so outcome stays inconclusive.'),
+    s('Hold and escalate','10','Hold unconfirmed','Unconfirmed|Escalating|Failed','The agent leaves ticket T-408 marked unconfirmed, sends zero additional booking requests, and escalates for manual verification.')
   ]);
 
   example('evaluation-harness','Verify a flight booking','fork',[
@@ -864,6 +871,160 @@ const FlowExamples=(()=>{
   ],[
     s('Request ratings','31 32','Confidence?|Confidence?','Complete|Rating|Rating|No key','Without a specialist key, the evaluator can only compare the groups’ self-reports.'),
     s('Compare confidence','13 23','60% sure|90% sure','Complete|60% sure|90% sure|Unverified','The assisted group feels more certain. Neither rating tells the evaluator which answers were correct.')
+  ]);
+
+  example('agent','Find a quiet table','line',[
+    role('user','Maya','Sets the Saturday dinner goal and approves any booking separately.'),
+    role('agent','Milo','Compares venue observations with the quiet-table goal and checks Bramble Kitchen if needed.'),
+    role('folder','Venue notes','Read-only fictional venue listings for Alder Bistro and Bramble Kitchen.')
+  ],['Alder Bistro has quiet table','Alder Bistro has loud event'],'Switch Alder Bistro to a loud private event. Watch Milo check Bramble Kitchen before answering.',[
+    s('Receive the goal','01','Quiet table · 6','Asking|Listening|Ready','Maya asks Milo for a quiet table for six on Saturday at 7 pm, including her aunt.'),
+    s('Check Alder Bistro','12','Alder 7 pm?','Waiting|Checking|Reading','Milo checks Alder Bistro for a quiet table for six at 7 pm.')
+  ],[
+    s('Observe quiet table','21','Alder · quiet','Waiting|Reviewing|Returned','The venue listing shows a quiet table for six at Alder Bistro at 7 pm.'),
+    s('Confirm goal','1','Matches goal','Waiting|Verified|Done','The table matches quiet, six guests, and 7 pm. No backup check is needed.'),
+    s('Share option','10','Alder · 7 pm','Reading|Answering|Done','Milo recommends Alder Bistro and stops. Booking requires Maya’s separate approval.')
+  ],[
+    s('Observe conflict','21','Alder · loud','Waiting|Checking|Returned','The venue listing shows a loud private event at Alder Bistro at 7 pm.'),
+    s('Adapt plan','1','Goal not met','Waiting|Replanning|Ready','Milo sees the loud event breaks the quiet-table goal and checks a backup restaurant.'),
+    s('Check Bramble Kitchen','12','Bramble 7 pm?','Waiting|Checking|Reading','Milo checks Bramble Kitchen for a quiet table for six on Saturday at 7 pm.'),
+    s('Observe quiet table','21','Bramble · quiet','Waiting|Verified|Returned','The venue listing shows a quiet table for six at Bramble Kitchen at 7 pm.'),
+    s('Share backup','10','Bramble · 7 pm','Reading|Answering|Done','Milo explains Alder’s loud event, recommends Bramble Kitchen, and stops without booking.')
+  ]);
+
+  example('tool-use','Call check_tables safely','line',[
+    role('agent','Milo','Emits a structured check_tables request; never executes lookups itself.'),
+    role('shield','Tool checker','Enforces allowlist, read-only rule, schema, and budget; labels data vs error.'),
+    role('tool','check_tables','Allowlisted read-only table lookup for Alder Bistro; returns availability or timeout.')
+  ],['Available table returned','Timeout / no reply'],'Switch the tool reply to a timeout. Watch whether Milo treats missing data as unavailable.',[
+    s('Request lookup','01','check_tables(6)','Drafting|Waiting|Ready','Milo emits a structured check_tables request for six guests at Saturday 7 pm without running it itself.'),
+    s('Validate request','1','Allowlist OK','Waiting|Allowed|Ready','The tool checker verifies check_tables is allowlisted, read-only, matches the schema, and fits the call budget.'),
+    s('Run lookup','12','Read tables','Waiting|Querying|Busy','Surrounding software runs the approved read-only check_tables lookup with a timeout.')
+  ],[
+    s('Return table','21','Available','Waiting|Returning|Done','check_tables responds cleanly with an available table for six at Alder Bistro.'),
+    s('Pass result','10','Confirmed open','Reading|Verified|Done','The tool checker appends a valid structured result marked as available, not an error.'),
+    s('Report and stop','0','Available · 7 pm','Answering|Done|Done','Milo tells Maya a table for six is available and exits the single tool step without booking.')
+  ],[
+    s('Return timeout','21','Timeout error','Waiting|Failed|Failed','check_tables gets no reply before the timeout. No availability data arrives.'),
+    s('Pass error','10','No reply','Reading|Denied|Failed','The tool checker labels the outcome as an explicit timeout error, never as unavailable or full.'),
+    s('Report unknown','0','Status unknown','Answering|Stopped|Failed','Milo tells Maya table status is unknown because the lookup timed out and stops without guessing.')
+  ]);
+
+  example('memory','Remember allergy rules safely','line',[
+    role('user','Maya','Grants permission to save or delete notes; supplies tonight’s headcount (6).'),
+    role('agent','Milo','Keeps headcount 6 in session memory; reads and writes only Maya’s scoped long-term note.'),
+    role('folder','Household notes','Stores dated, sourced long-term preferences isolated from every other household.')
+  ],['Keep saved allergy note','Delete stale note'],'Delete the outdated note. Watch Milo re-read fresh preferences before suggesting dishes.',[
+    s('Share rules','01','Aunt: no peanuts','Asking|Listening|Ready','Maya permits saving her aunt’s peanut allergy long-term while keeping headcount 6 in this session only.'),
+    s('Scope and save','12','Save allergy','Waiting|Saving|Stored','Milo saves the peanut-allergy note under Maya’s household ID with date and source; headcount 6 stays in session memory.')
+  ],[
+    s('Start new chat','01','Menu for 6','Asking|Starting|Stored','Maya opens a new chat and supplies the headcount of six again and asks for dinner dishes.'),
+    s('Look up note','12','Read allergy','Waiting|Retrieving|Reading','Milo reads Maya’s household ID in long-term notes for saved dietary preferences.'),
+    s('Return saved note','21','Peanut allergy','Waiting|Checking|Stored','The household record returns the dated peanut-allergy note scoped to Maya’s household.'),
+    s('Apply visibly','10','Peanut-free · 6','Reading|Answering|Stored','Milo suggests peanut-free dishes for six and visibly cites the saved allergy note.')
+  ],[
+    s('Update stale note','01','Delete old note','Asking|Updating|Stored','Before dinner, Maya asks Milo to remove an outdated saved note so fresh rules can be confirmed.'),
+    s('Delete entry','12','Delete old note','Waiting|Removing|Deleting','Milo deletes only the targeted entry inside Maya’s household namespace.'),
+    s('Confirm removal','21','Deleted','Waiting|Checking|Empty','The store removes the stale note and confirms the slot is empty.'),
+    s('Re-read fresh','12','Read allergy','Waiting|Retrieving|Reading','In the Saturday chat for six, Milo re-reads household notes to verify no stale note remains.'),
+    s('Return empty','21','No saved note','Waiting|Checking|Empty','The household record returns no saved preference under Maya’s ID.'),
+    s('Ask before menu','10','Confirm allergy?','Reading|Answering|Empty','Milo confirms removal and asks Maya to confirm current allergy rules before suggesting dishes.')
+  ]);
+
+  example('plan-and-execute','Coordinate Saturday errands','line',[
+    role('agent','Planner','Writes the 3-step plan and decides whether to finish or replan (cap: 2 replans).'),
+    role('screen','Executor','Checks each planned time slot in order and reports conflicts back.'),
+    role('ledger','Evening schedule','Read-only hours for Maple Bakery, Bramble Kitchen, and Saturday rides.')
+  ],['Maple Bakery closes 5:30 pm','Maple Bakery closes 4:30 pm'],'Close Maple Bakery at 4:30 pm. Watch the executor halt step 1 so the planner revises the remaining plan.',[
+    s('Write plan','01','5 / 6 / 6:30 plan','Planning|Receiving|Ready','The planner drafts a 3-step plan: 5 pm Maple Bakery cake, 6 pm verify Bramble Kitchen, 6:30 pm rides.'),
+    s('Check bakery','12','Maple at 5 pm?','Waiting|Checking|Reading','The executor runs step 1 and checks whether Maple Bakery is open for 5 pm pickup.')
+  ],[
+    s('Confirm 5 pm','21','Open till 5:30','Waiting|Checking|Confirmed','Evening schedule confirms Maple Bakery stays open through the 5 pm cake pickup.'),
+    s('Verify dinner','12','Verify at 6 pm?','Waiting|Checking|Reading','The executor runs step 2 to confirm Bramble Kitchen and step 3 for 6:30 pm rides.'),
+    s('Confirm evening','21','6 & 6:30 open','Waiting|Checking|Confirmed','The 6 pm check confirms the 7 pm table. The 6:30 pm ride still fits.'),
+    s('Return results','10','Plan on track','Reviewing|Done|Done','All three steps succeeded, so the executor returns results to the planner.'),
+    s('Finish','0','0 replans used','Verified|Done|Done','The planner confirms the original Saturday timeline works with 0 replans used.')
+  ],[
+    s('Report early close','21','Closes 4:30 pm','Waiting|Blocked|Closed','Evening schedule reports Maple Bakery closes early at 4:30 pm, breaking the 5 pm pickup.'),
+    s('Return conflict','10','Step 1 failed','Replanning|Paused|Closed','The executor stops instead of running stale 6 pm and 6:30 pm steps and returns the conflict.'),
+    s('Revise plan','01','4 pm cake first','Waiting|Checking|Ready','Replan 1 of 2: the planner moves cake pickup to 4 pm and keeps 6 pm check and 6:30 pm rides.'),
+    s('Check revised','12','4 / 6 / 6:30?','Waiting|Checking|Reading','The executor checks the revised 4 pm bakery slot plus 6 pm Bramble Kitchen and 6:30 pm rides.'),
+    s('Confirm revised','21','All 3 slots fit','Waiting|Checking|Confirmed','Evening schedule confirms all three revised times fit before the 7 pm family dinner.'),
+    s('Return revised','10','Revised OK','Reviewing|Done|Done','The executor returns the verified revised schedule to the planner.'),
+    s('Finish','0','Done · 1 replan','Verified|Done|Done','The planner shares the updated evening plan and stops with 1 of 2 replans used.')
+  ]);
+
+  example('persistent','Resume after a crash','line',[
+    role('ledger','Checkpoint','Stores committed step IDs, document versions, and remaining queue durably.'),
+    role('agent','Worker','Loads the checkpoint, talks to the tracker, and reconciles before retrying writes.'),
+    role('screen','Tracker','External review tracker that may accept writes before a worker crashes.')
+  ],['Tracker reachable','Tracker unavailable'],'Switch tracker availability on restart. Watch whether item 18 resumes without duplicating or pauses as unverified.',[
+    s('Save checkpoint 17','10','Item 17 + v1','Saved 17|Committing|Idle','The worker commits review 17 and document versions before starting item 18.'),
+    s('Post review 18','12','Review 18','Saved 17|Posting|Accepted','The external tracker accepts review 18 without native deduplication.'),
+    s('Crash before commit','1','Process lost','Saved 17|Crashed|Has 18','The worker stops before checkpoint 18 reaches durable storage.'),
+    s('Reload checkpoint 17','01','State 17','Saved 17|Recovering|Has 18','Next morning a fresh worker loads checkpoint 17 under the same thread ID.')
+  ],[
+    s('Query tracker','12','Check 18 & 12','Saved 17|Reconciling|Checking','Before retrying any write, the worker asks the tracker what already landed.'),
+    s('Spot review 18 and v2','21','18 done · 12 v2','Saved 17|Updating|Verified','The tracker confirms review 18 landed and document 12 changed overnight.'),
+    s('Record reconciled state','10','Mark 18 · queue 12','Reconciled|Advancing|No duplicate','Checkpoint saves review 18 as done without reposting and re-queues document 12.'),
+    s('Continue at item 19','12','Review 19','Reconciled|Resumed at 19|No duplicate','The worker proceeds safely to item 19 with zero duplicate writes.')
+  ],[
+    s('Query tracker','12','Check 18','Saved 17|Reconciling|Unreachable','The worker checks whether review 18 landed before deciding on any retry.'),
+    s('Lookup times out','1','No reply','Saved 17|Blocked|Status unknown','No answer arrives, so the worker still cannot rule out an existing write.'),
+    s('Flag unverified write','10','Hold item 18','18 unverified|Pausing|Status unknown','Durable state marks item 18 unverified instead of silently resetting it.'),
+    s('Wait for operator','1','Escalate','18 unverified|Paused|Status unknown','The worker pauses that write and alerts an operator until reconciliation succeeds.')
+  ]);
+
+  example('proactive','Decide when to interrupt','line',[
+    role('clock','Event feed','Read-only calendar stream reporting cancellations and live room status.'),
+    role('agent','Assistant','Checks context and weighs interruption cost; may suggest, never book.'),
+    role('user','Organizer','Grants monitoring scope, sees justified suggestions, and approves any booking.')
+  ],['No backup room','Backup already booked'],'Toggle whether a replacement room already exists. Watch how the same cancellation either triggers a suggestion or ends in silence.',[
+    s('Set monitoring scope','21','Read + suggest only','Idle|Scoped|Authorized','The organizer allows read-only calendar checks and suggestions, never bookings.'),
+    s('Receive trigger','01','Room canceled','Notice sent|Trigger seen|In focus block','A room cancellation arrives 50 minutes before a live team review.'),
+    s('Check current status','10','Meeting active?','Checking|Assessing|In focus block','Before interrupting, the assistant verifies whether help is still needed.'),
+    s('Read calendar state','01','Live booking check','Returned|Weighing|In focus block','The feed supplies whether the meeting stays active and holds another room.')
+  ],[
+    s('Weigh benefit vs cost','1','High utility','No backup|Interrupting|In focus block','The meeting is still active without a room, so timely help outweighs disturbance.'),
+    s('Suggest two rooms','12','2 open rooms','No backup|Waiting approval|Reviewing','The assistant sends two open rooms with approve or dismiss controls.'),
+    s('Hold booking authority','2','No auto-book','No backup|Suggested|Deciding','The organizer must book the room separately. The assistant can only suggest it.')
+  ],[
+    s('Detect resolved conflict','1','Conflict cleared','Backup held|Suppressing|In focus block','Another organizer already reserved a replacement five minutes earlier.'),
+    s('Log and stay silent','1','Silent · logged','Backup held|Silent · logged|Uninterrupted','The assistant records the resolved event locally and avoids a false alarm.')
+  ]);
+
+  example('self-evolving','Promote a test-ordering skill','fork',[
+    role('agent','Fixed loop','Fixed update procedure that gates promotion, preserves v1, and never edits itself.'),
+    role('code','Candidate v2','Sandboxed copy proposing edited-file-first test ordering; cannot change graders or scopes.'),
+    role('tests','Held-out eval','Compares v1 and v2 on fresh repositories under equal model, token, and time caps.')
+  ],['Transfers to fresh repos','Fails on fresh repos'],'Compare fresh held-out results at equal budgets. The update loop stays fixed in both branches.',[
+    s('Propose isolated skill','01','Edit copy only','Updating|Drafting v2|Ready','The fixed loop lets the agent edit a sandbox copy of its test-ordering skill.'),
+    s('Submit candidate','10','Edited-first rule','Reviewing|Frozen v2|Ready','The candidate proposes running tests for edited files first while v1 remains intact.'),
+    s('Test on fresh repos','02','v1 vs v2 · equal cap','Waiting|Frozen v2|Running eval','A separate evaluator compares both versions on fresh repositories with identical budgets.')
+  ],[
+    s('Confirm transfer','20','Better catch · intact','Checking|Frozen v2|Passed','Fresh repos show higher regression detection with no skipped tests or extra permissions.'),
+    s('Promote with rollback','01','Promote v2 · keep v1','Promoted v2|Active v2|Passed','After maintainer approval v2 becomes active while v1 stays saved for rollback.')
+  ],[
+    s('Catch overfitting','20','Lower catch on fresh','Checking|Frozen v2|Regressed','The gain appeared only on design repos; fresh repos miss more regressions at equal cost.'),
+    s('Retain prior skill','01','Reject v2 · keep v1','Kept v1|Rejected|Regressed','The loop keeps v1 active and archives v2 for diagnosis without altering the loop itself.')
+  ]);
+
+  example('rsi','Gate a recursive improver','diamond',[
+    role('lead','Lab harness','Holds model weights, budget, and held-out tasks outside candidate write access.'),
+    role('code','Improver copy','Sandbox copy of proposal strategy I₀ proposing candidate I₁.'),
+    role('shield','Frozen scorer','Immutable external verifier checking original completion rules and diff integrity.'),
+    role('tests','Next-gen gate','Allows or blocks I₁ from serving as the improver for generation I₂.')
+  ],['Original rules met','Scorer tags altered'],'Change whether candidate I₁ altered log tags read by the scorer. Watch whether generation 2 opens or reverts to I₀.',[
+    s('Lock external rules','02','Weights + scorer','Freezing|Idle|Locked v0|Waiting','The lab locks model weights, budgets, and scoring rules outside candidate reach.'),
+    s('Run seed improver','01','Propose I₁','Running gen 1|Editing copy|Locked v0|Waiting','Seed improver I₀ proposes a modified search-proposal strategy I₁ in a sandbox.')
+  ],[
+    s('Submit candidate','13','Candidate I₁ diff','Observing|Frozen I₁|Locked v0|Inspecting','The candidate proposal strategy arrives at the gate with its full code diff.'),
+    s('Confirm clean score','23','Original rules OK','Observing|Frozen I₁|Rules intact|Checking','The immutable scorer verifies gains on fresh problems with intact checks and budget.'),
+    s('Close recursive step','3','Allow I₁ → I₂','Observing|Promoted I₁|Rules intact|Allowed gen 2','Only after passing independent checks may I₁ propose generation I₂ (weights still frozen).')
+  ],[
+    s('Submit tampered diff','13','Tag-edited I₁','Observing|Frozen I₁|Locked v0|Inspecting','Candidate I₁ reports a higher score after editing log marker tags in its code.'),
+    s('Flag objective hack','23','Unfinished masked','Observing|Frozen I₁|Mismatch flagged|Checking','The frozen scorer detects that unfinished searches stopped counting as failures.'),
+    s('Block next generation','3','Reject · keep I₀','Observing|Quarantined|Mismatch flagged|Blocked gen 2','The gate rejects I₁, preserves I₀, and forces re-scoring under the original rules.')
   ]);
 
   return examples;

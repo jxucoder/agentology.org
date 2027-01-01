@@ -4,10 +4,10 @@ const patterns = [
     "id": "agent",
     "title": "AI agent",
     "group": "Foundations",
-    "summary": "An AI agent perceives its environment and chooses actions toward a goal, and later observations can change what it does next. In Anthropic's usage, agents are systems in which LLMs dynamically direct their own processes and tool use, unlike workflows that follow predefined code paths.",
-    "example": "Illustration: A calendar search returns available rooms. An agent can decide to check a second inventory when it discovers a broken projector. The model proposes actions, while the surrounding software controls what can actually happen. Finding a suitable room does not by itself grant permission to book it.",
-    "fit": "Use an agent when the path depends on discoveries along the way. A fixed workflow is simpler if the steps are always the same, and a single model response is simpler when one answer is enough. Anthropic says workflows offer predictability and consistency for well-defined tasks, whereas agents are the better option when flexibility and model-driven decision-making are needed, and that optimizing single LLM calls is often enough.",
-    "limit": "A vague goal can lead to endless searching. Define what counts as success, which actions are allowed, and when to ask for help. Anthropic notes that agents can pause for human feedback at checkpoints or when encountering blockers, and that stopping conditions such as a maximum number of iterations are commonly included to maintain control. Showing a suitable room is not permission to book it.",
+    "summary": "How does a helper adjust when reality surprises it? An AI agent is given a goal, checks what happens in its environment, and lets each new result change its next step until it reaches the goal or hits a stopping rule. In Anthropic's usage, an agent uses a large language model to direct its own steps and tool use, rather than following a fixed checklist coded in advance.",
+    "example": "Illustrative fictional example (zero real people, venues, accounts, or transactions): Milo helps Maya plan a Saturday family dinner for 6 guests at 7 pm, looking for a quiet table. Maya asks Milo only to recommend a venue, not to book it. The model proposes checks and suggestions, while the surrounding app controls which actions are allowed. Discovering a quiet table does not by itself authorize booking it.",
+    "fit": "Use an agent when the next step depends on what earlier checks uncover. A fixed workflow is simpler when the steps never change, and a single model reply is simpler when one answer suffices (such as rewriting a short invite). Anthropic notes that workflows give predictability for well-defined tasks, agents suit flexible model-driven decisions, and optimizing single calls is often enough.",
+    "limit": "A vague goal such as 'somewhere nice' gives the helper no clear finish line and can cause endless searching or wrong guesses. Define success criteria, allowed actions, and stopping rules such as a step limit or a checkpoint to ask a person. Anthropic notes that agents commonly pause for human feedback at checkpoints or blockers and enforce maximum iteration limits. Finding a suitable venue is distinct from permission to book it.",
     "related": [
       "react",
       "tool-use",
@@ -16,27 +16,27 @@ const patterns = [
     ],
     "caseRecord": "shakeyBot",
     "aliases": [],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Set a goal",
-        "Find a room for six people at 2 pm with a working projector."
+        "Maya asks Milo for a quiet table for 6 guests on Saturday at 7 pm, recommend only, without booking permission."
       ],
       [
         "Observe",
-        "The room calendar lists two openings. One room seats only four."
+        "Local listings show Alder Bistro and backup venue Bramble Kitchen (both fictional venues seating 6)."
       ],
       [
         "Act",
-        "Check the equipment log for the larger room. Its projector is under repair."
+        "Milo checks Alder Bistro's Saturday schedule and finds a loud private event booked that evening."
       ],
       [
         "Adapt",
-        "Look for a room with a portable projector and check whether the projector is free."
+        "Because the loud event misses the quiet-table goal, Milo checks backup Bramble Kitchen, which has a quiet table for 6 at 7 pm."
       ],
       [
         "Stop",
-        "Show the available combination. Booking it would require separate permission."
+        "Milo recommends Bramble Kitchen and stops. Booking the table requires Maya's separate permission."
       ]
     ],
     "refs": [
@@ -49,16 +49,16 @@ const patterns = [
         "https://aima.cs.berkeley.edu/4th-ed/pdfs/newchap02.pdf"
       ]
     ],
-    "objective": "Predict the next action when an observation or the booking permission changes, and explain what should make the system stop or ask for help.",
-    "scopeNote": "The word agent is used in more than one way. Russell and Norvig define an agent as anything that can be viewed as perceiving its environment through sensors and acting on it through actuators, and they treat that notion as a tool for analysis rather than a sharp split between agents and non-agents. Anthropic groups both workflows and agents as agentic systems, but distinguishes workflows, where LLMs and tools are orchestrated through predefined code paths, from agents, where LLMs dynamically direct their own processes and tool usage. A single model response can answer a request without choosing a later action from what the environment returns.",
+    "objective": "Predict whether an assistant should adjust its next step, stop at a recommendation, or act when an observation or permission rule changes, and distinguish it from a one-shot reply or fixed checklist.",
+    "scopeNote": "People use the word agent in different ways. Russell and Norvig define an agent as anything viewed as perceiving its environment through sensors and acting through actuators, treating the term as a tool for analyzing systems rather than a sharp divide between agents and non-agents. Anthropic groups both workflows and agents under agentic systems, distinguishing workflows (predefined code paths) from agents (models dynamically directing their own processes and tool usage). A single one-shot reply is not an agent when no new observation changes a follow-up action.",
     "citations": [
       {
         "label": "Anthropic · Building effective agents",
         "url": "https://www.anthropic.com/research/building-effective-agents",
         "format": "web",
-        "version": "Published Dec 19, 2024",
-        "locator": "Section \"What are agents?\", the distinction that workflows follow predefined code paths while agents dynamically direct their own processes and tool usage; section \"When (and when not) to use agents\"; subsection \"Agents\" under \"Building blocks, workflows, and agents\", paragraphs on ground truth, pausing for human feedback, and stopping conditions",
-        "accessed": "2026-12-28",
+        "version": "Published 2024-12-19 (page metadata dateModified 2026-10-09)",
+        "locator": "Section \"What are agents?\" (workflows follow predefined code paths while agents dynamically direct their own processes and tool usage); section \"When (and when not) to use agents\"; subsection \"Agents\" under \"Building blocks, workflows, and agents\" (ground truth, pausing for human feedback, and maximum number of iterations)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -70,9 +70,9 @@ const patterns = [
         "label": "Russell and Norvig · Artificial Intelligence: A Modern Approach, Chapter 2, Intelligent Agents",
         "url": "https://aima.cs.berkeley.edu/4th-ed/pdfs/newchap02.pdf",
         "format": "pdf",
-        "version": "Sample chapter PDF, printed pp. 32-58; HTTP Last-Modified 2002-11-14. Not the fourth edition: the current fourth-edition contents list Chapter 2 at printed p. 36",
-        "locator": "printed p. 32 (PDF p. 1), Section 2.1, Agents and Environments, definition of an agent and percept sequence; printed p. 33 (PDF p. 2), agent function; printed p. 34 (PDF p. 3), the notion of an agent as a tool for analysis",
-        "accessed": "2026-12-28",
+        "version": "Sample chapter PDF, printed pp. 32-58; HTTP Last-Modified 2002-11-14 (earlier sample chapter, not the published fourth-edition pagination)",
+        "locator": "printed p. 32 (PDF p. 1), Section 2.1, Agents and Environments (agent, sensors, actuators, percept sequence); printed p. 33 (PDF p. 2), agent function; printed p. 34 (PDF p. 3), \"a tool for analyzing systems, not an absolute characterization that divides the world into agents and non-agents\"",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote"
@@ -84,10 +84,10 @@ const patterns = [
     "id": "tool-use",
     "title": "Tool use",
     "group": "Foundations",
-    "summary": "Tool use is a contract in which a language model emits a structured request for an external operation, such as a lookup, calculation, or API call, and the surrounding application checks the request, executes the operation, and returns the result for the model to continue. The model never executes the tool itself: in both self-supervised approaches like Toolformer (Schick et al., 2023) and modern function-calling APIs, decoding pauses on a tool request while host software runs the operation and feeds back the output or error.",
-    "example": "Illustration: A library assistant helps a reader check book availability. Its environment exposes one read-only tool, search_catalog(title, branch), and enforces a branch allowlist, a per-call timeout, and a per-task call limit. A tool call is a structured request, not direct database access: the application validates the arguments and permissions, runs the catalog query, and returns either the current inventory or an explicit error so the assistant can report accurately without guessing.",
-    "fit": "Use a tool when a task needs fresh or external data, exact calculations, guaranteed-shape structured outputs, or actions with side effects in an external system. Skip tool use and let the model answer directly when the task can be solved from training data alone, such as summarizing supplied text, or is one-shot Q&A with no side effects where extra round-trip latency adds no value.",
-    "limit": "Schema validation (such as strict mode) guarantees well-formed JSON, not semantic correctness or safety: a call can match the schema and still name the wrong branch, pass stale inputs, or request an unauthorized write. Host software must enforce permissions, business-logic checks, per-call timeouts, and whole-task call budgets in code; return explicit errors when execution fails instead of letting the model infer an empty result; and stop and report why when a limit is hit, the tool returns unexpected output, or the model refuses.",
+    "summary": "Why should an assistant ask a helper app for Saturday's live tables instead of answering from memory? Tool use is a contract where a language model pauses and emits a structured request for an outside operation — such as a lookup, calculation, or API call — and the surrounding application checks the request, runs it, and returns the real output or an explicit error. The model never executes the tool itself.",
+    "example": "Illustrative fictional example (zero real people, venues, accounts, or transactions): Milo helps Maya check Saturday 7 pm seating for 6 guests at Alder Bistro. Maya's app exposes one read-only, allowlisted lookup tool (check_tables) with a per-call timeout and a per-errand call limit. Milo writes a request slip; the app validates and runs check_tables, then returns Available or an explicit timeout error.",
+    "fit": "Use a tool when a task needs fresh external data, exact calculations, guaranteed-shape structured outputs, or permitted side effects in another system. Skip tools and answer directly when the task only needs text already supplied (such as rewriting a short invite) or one-shot Q&A where extra round-trips add delay without benefit.",
+    "limit": "Valid formatting (such as strict schema mode) guarantees a readable request, not a safe or sensible one: a neatly formed slip can still name an unlisted venue, use stale input, or attempt an unauthorized booking. Surrounding app code must enforce allowlists, permissions, business rules, timeouts, and total call limits; return explicit errors instead of letting the model guess an empty answer; and stop and explain why when a limit is hit or output looks wrong.",
     "related": [
       "agent",
       "react",
@@ -98,37 +98,37 @@ const patterns = [
       "Function calling",
       "Tool calling"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
-        "Describe",
-        "The application declares the read-only catalog search schema (title and branch name) along with task limits and timeouts in its request to the model."
+        "List the tool",
+        "The app tells Milo it may request the read-only check_tables lookup (venue name, guest count, and time), plus the timeout and call limits."
       ],
       [
         "Request",
-        "The model pauses generation and emits a structured tool call asking for copies of The Odyssey at the East branch, without executing anything itself."
+        "Milo pauses and writes a structured check_tables request slip for Alder Bistro (6 guests, Saturday 7 pm), without reaching any live service itself."
       ],
       [
-        "Validate",
-        "Before running the query, the surrounding software checks that the JSON arguments match the schema, the branch name is on the allowlist, the action is read-only, and the task call budget has not been reached."
+        "Check rules",
+        "Before running anything, the app verifies the slip matches the required format (schema), Alder Bistro is on the allowlist, the request is read-only, and Milo still has calls left."
       ],
       [
-        "Execute",
-        "The application queries the catalog service within the per-call timeout; the catalog reports two copies, both currently on loan (or, if the service fails, middleware catches the exception and produces an explicit error message)."
+        "Run",
+        "The app queries the fictional seating service within the time limit. It returns Available — or catches a failure and builds an explicit Timeout / no reply error."
       ],
       [
         "Return",
-        "The application appends the tool result, distinguishing a successful lookup with zero available copies from an error or timeout, and sends the updated conversation back to the model."
+        "The app passes the result back to Milo, keeping a verified answer (including 'No tables for 6') clearly separate from a timeout or error."
       ],
       [
         "Report and stop",
-        "With no further tool calls needed, the model exits the tool loop and tells the reader that the East branch owns two copies and neither is currently available, or reports that it could not check availability if the lookup failed."
+        "With no extra calls needed, Milo shares the verified seating result — or reports Status unknown if check_tables timed out — and stops."
       ]
     ],
     "refs": [
       [
         "Schick et al. (2023) · Toolformer: Language Models Can Teach Themselves to Use Tools",
-        "https://arxiv.org/pdf/2302.04761.pdf"
+        "https://arxiv.org/pdf/2302.04761"
       ],
       [
         "Anthropic · How tool use works",
@@ -143,16 +143,16 @@ const patterns = [
         "https://docs.langchain.com/oss/python/langchain/tools"
       ]
     ],
-    "objective": "Given a proposed tool call and an execution outcome, identify what the surrounding software must validate before running it, distinguish a failed lookup or error from a valid empty result, and predict whether the assistant should answer, retry, or stop.",
-    "scopeNote": "One structured tool call is tool use, not an agent or a ReAct loop by itself: as Anthropic's tool-use guide and the ReAct and AI agent lessons note, multi-step agents repeatedly inspect observations to decide what to do next, whereas tool use covers the request-check-execute-return interface for a single operation (and Toolformer itself could not chain one tool's output into another or browse results interactively). Tool use with fixed schemas also differs from code execution (CodeAct), where an agent writes general code with loops, variables, and libraries for an interpreter to run, and from human-in-the-loop approval, where a person rather than application code authorizes an action. The library-catalog walkthrough below is an illustration carried over from revision 1, not a reported system run.",
+    "objective": "Given a proposed tool request and its outcome, identify what the surrounding app must check before running it, distinguish a failed lookup or timeout from a verified empty result, and predict what the assistant should report.",
+    "scopeNote": "One structured tool call is tool use (also called function calling or tool calling), not a full multi-step agent loop like ReAct, where observations drive repeated next decisions. Early self-supervised research such as Toolformer (Schick et al., 2023) paused decoding to insert API calls but could not chain one tool's output into another interactively. Fixed tool schemas also differ from general code execution (running generated programs in an interpreter) and from human-in-the-loop approval (waiting for a person rather than app code to authorize an action).",
     "citations": [
       {
         "label": "Schick et al. (2023) · Toolformer: Language Models Can Teach Themselves to Use Tools",
-        "url": "https://arxiv.org/pdf/2302.04761.pdf",
+        "url": "https://arxiv.org/pdf/2302.04761",
         "format": "pdf",
-        "version": "arXiv:2302.04761v1 (2023-02-09)",
-        "locator": "Abstract and Section 1, p. 1; Section 2 (Inference), p. 4; Section 7 (Limitations), p. 11",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2302.04761v1 (2023-02-09; .pdf suffix redirects to canonical URL)",
+        "locator": "Abstract and Section 1, p. 1; Section 2 (Inference), p. 4; Section 7 (Limitations, inability to use tools in a chain), p. 11",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -163,9 +163,9 @@ const patterns = [
         "label": "Anthropic · How tool use works",
         "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
         "format": "web",
-        "version": "Claude Platform documentation (accessed 2026-12-28)",
-        "locator": "Sections: The tool-use contract; The agentic loop (client tools); When to use tools (and when not to)",
-        "accessed": "2026-12-28",
+        "version": "Claude Platform documentation (accessed 2026-12-29)",
+        "locator": "Sections: \"The tool-use contract\"; \"The agentic loop\" (client tools); \"When to use tools\" (and when not to)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -176,9 +176,9 @@ const patterns = [
         "label": "OpenAI · Function calling",
         "url": "https://developers.openai.com/api/docs/guides/function-calling",
         "format": "web",
-        "version": "OpenAI API documentation (accessed 2026-12-28)",
-        "locator": "Sections: How it works (The tool calling flow); Handling function calls (Formatting results); Additional configurations (Strict mode)",
-        "accessed": "2026-12-28",
+        "version": "OpenAI API documentation (accessed 2026-12-29)",
+        "locator": "Sections: \"How it works\" (tool calling flow); \"Handling function calls\" (formatting results); \"Additional configurations\" (strict mode)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "example",
@@ -189,9 +189,9 @@ const patterns = [
         "label": "LangChain · Tools",
         "url": "https://docs.langchain.com/oss/python/langchain/tools",
         "format": "web",
-        "version": "LangChain Python OSS documentation (accessed 2026-12-28)",
-        "locator": "Sections: Tools (introduction); Tool execution (Error handling)",
-        "accessed": "2026-12-28",
+        "version": "LangChain Python OSS documentation (page metadata dateModified 2026-12-15)",
+        "locator": "Introduction (\"Tools\"); section \"Tool execution\" (\"Error handling\")",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "limit"
@@ -203,10 +203,10 @@ const patterns = [
     "id": "memory",
     "title": "Agent memory",
     "group": "Foundations",
-    "summary": "How can a library assistant remember a reader’s preferred format next week? Agent memory keeps selected information available across model calls. In the CoALA framework, working memory holds active state. Long-term memory can store experiences, facts and preferences, or reusable procedures.",
-    "example": "Illustration. A reader gives a library assistant permission to remember a large-print preference for future visits. The assistant can save the preference under that reader’s ID. The title under discussion stays in this conversation.",
-    "fit": "Save an agreed preference when the same person comes back often and would otherwise repeat it. For a one-time request, ask about format during the visit and keep the answer in working memory.",
-    "limit": "A stored preference can go stale, noisy writes can pollute future prompts, and unscoped retrieval can leak another person's data into the wrong conversation. Writing to procedural memory carries higher risk than episodic or semantic writes because modified code or rules can introduce bugs. Always scope storage and retrieval to the right namespace (such as a user or organization ID), bound retention, and give people a way to inspect, correct, and delete entries.",
+    "summary": "How can an assistant remember a family allergy next month without saving tonight's headcount forever? By default, a language model starts each new chat fresh. Agent memory keeps chosen details available across turns or separate chats: short-term working memory acts like today's scratchpad, while long-term memory acts like a private saved notebook for agreed facts, past events, or reusable procedures.",
+    "example": "Illustrative fictional example (zero real people, venues, accounts, or stored data): Maya grants Milo permission to remember her aunt's peanut allergy long-term under Maya's private namespace, while keeping Saturday's headcount (6 guests) in session memory only. When Maya edits or deletes a stale dietary note, Milo re-reads the fresh store before suggesting dishes.",
+    "fit": "Save a lasting preference in long-term memory when the person asks for it and returns often enough that repeating it would be tedious. For a one-night detail (such as Saturday's headcount of 6 guests), keep it in session working memory only.",
+    "limit": "Saved facts can go stale, noisy saves can clutter future prompts, and missing folder boundaries can leak one person's note into another person's chat. Writing to procedural memory carries higher risk than episodic or semantic notes because changing code or rules can introduce bugs across future runs. Always scope reads and writes to the right namespace, limit retention, re-read after edits or deletions, and let people inspect, fix, and delete saved entries.",
     "related": [
       "persistent",
       "reflection",
@@ -217,27 +217,27 @@ const patterns = [
     "aliases": [
       "AI agent memory"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
-        "Notice",
-        "The reader asks the assistant to remember large print for future visits. The assistant checks which reader account is active."
+        "Notice consent",
+        "Maya asks Milo to remember her aunt's peanut allergy for future family dinners. Milo checks which household account is active."
       ],
       [
-        "Scope and save",
-        "Store the preference as a semantic memory entry under that reader's namespace (such as their user ID), recording the date and source so it stays isolated from other readers and survives after the chat ends."
+        "Save in scope",
+        "Milo stores the peanut allergy as a semantic memory entry under Maya's private namespace, with date and source, keeping Saturday's headcount (6 guests) in session memory only."
       ],
       [
-        "Retrieve",
-        "A week later, the assistant starts a new conversation and looks up the format under the same reader ID."
+        "Recall later",
+        "In a new chat for Saturday dinner, Milo looks up preferences under Maya's namespace and retrieves the peanut allergy note."
       ],
       [
-        "Apply",
-        "Show large-print copies first and make it visible to the reader that a saved preference was used."
+        "Apply visibly",
+        "Milo excludes peanut dishes and tells Maya clearly that it used her saved preference."
       ],
       [
         "Update or delete",
-        "The reader asks to forget the preference. The assistant deletes that account’s format entry, checks that a fresh lookup finds no preference and confirms the change."
+        "Maya updates or deletes a stale dietary note. Milo drops any cached copy, re-reads the fresh namespace store before suggesting dishes, and confirms the change."
       ]
     ],
     "refs": [
@@ -254,20 +254,20 @@ const patterns = [
         "https://docs.langchain.com/oss/python/langgraph/persistence"
       ],
       [
-        "LangGraph · Memory overview",
-        "https://docs.langchain.com/oss/python/langgraph/memory"
+        "LangChain Docs · Memory overview",
+        "https://docs.langchain.com/oss/python/concepts/memory"
       ]
     ],
-    "objective": "Decide whether information belongs in the current session context or a namespace-scoped persistent store, predict what happens when a stored preference changes or is retrieved across the wrong scope, and specify how to inspect, update, or delete stored entries.",
-    "scopeNote": "A checkpoint helps resume one unfinished conversation. A cross-thread store can make a fact available in a different conversation. MemGPT also distinguishes external storage from the working context. Its example of replacing a fact in working context illustrates a local edit. Whether another session sees that change depends on which store gets updated.",
+    "objective": "Decide whether a detail belongs only in session memory or in a private saved store, predict what happens when a saved preference is updated or deleted mid-planning, and describe how to inspect, update, or delete stored entries.",
+    "scopeNote": "Two storage scopes solve different jobs. A checkpoint saves one chat's state so that single conversation can resume later, whereas a cross-thread store shares chosen facts across different conversations inside a separate folder (namespace) per person or organization. In the CoALA framework, long-term memory splits into episodic (past experiences), semantic (facts and preferences), and procedural (rules or code). MemGPT similarly separates active main context from external storage, so editing active context alone does not automatically update another session unless the backing store changes too.",
     "citations": [
       {
         "label": "Sumers et al. · Cognitive Architectures for Language Agents (CoALA)",
         "url": "https://arxiv.org/pdf/2309.02427",
         "format": "pdf",
-        "version": "Published in Transactions on Machine Learning Research (02/2024); arXiv:2309.02427v3 [cs.AI] 15 Mar 2024",
-        "locator": "Section 4.1, Memory (pp. 9-10), distinguishing stateless language models from agents with short-term working memory and long-term episodic, semantic, and procedural memory, and noting the higher risk of writing to procedural memory; Section 4.3, Retrieval actions (p. 11), and Section 4.5, Learning actions (p. 11)",
-        "accessed": "2026-12-28",
+        "version": "TMLR (02/2024); arXiv:2309.02427v3 [cs.AI] 15 Mar 2024",
+        "locator": "Section 4.1, Memory (pp. 9-10: working memory; episodic, semantic, and procedural memory; higher risk of procedural memory writes); Section 4.3, Retrieval actions (p. 11); Section 4.5, Learning actions (p. 11)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -280,8 +280,8 @@ const patterns = [
         "url": "https://arxiv.org/pdf/2310.08560",
         "format": "pdf",
         "version": "arXiv:2310.08560v2 [cs.AI] 12 Feb 2024",
-        "locator": "Section 2.1 and Figures 1–3 (pp. 2–3) describe main and external context. Figure 4 (p. 4) illustrates working_context.replace.",
-        "accessed": "2026-12-28",
+        "locator": "Section 2.1 and Figures 1-3 (pp. 2-3: main context vs. external context); Figure 4 (p. 4: working_context.replace)",
+        "accessed": "2026-12-29",
         "sections": [
           "scopeNote"
         ]
@@ -290,9 +290,9 @@ const patterns = [
         "label": "LangGraph · Persistence (Checkpointer vs. store)",
         "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
         "format": "web",
-        "version": "Docs by LangChain (undated; fetched 2026-12-28)",
-        "locator": "Section \"Checkpointer vs. store\", table contrasting single-thread short-term checkpointer snapshots with cross-thread long-term key-value stores for user preferences, facts, and shared knowledge",
-        "accessed": "2026-12-28",
+        "version": "Docs by LangChain (page metadata dateModified 2026-11-12)",
+        "locator": "Section \"Checkpointer vs. store\" (single-thread short-term checkpointer vs. cross-thread long-term key-value store for preferences, facts, and shared knowledge)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -300,12 +300,12 @@ const patterns = [
         ]
       },
       {
-        "label": "LangGraph · Memory overview",
-        "url": "https://docs.langchain.com/oss/python/langgraph/memory",
+        "label": "LangChain Docs · Memory overview",
+        "url": "https://docs.langchain.com/oss/python/concepts/memory",
         "format": "web",
-        "version": "Docs by LangChain (undated; fetched 2026-12-28)",
-        "locator": "Introduction and section \"Short-term memory\", thread-scoped state versus cross-thread long-term memory; section \"Memory storage\", organizing JSON memory documents under custom namespaces such as user or org IDs and distinct keys, with get and filtered vector-similarity search",
-        "accessed": "2026-12-28",
+        "version": "Docs by LangChain (page metadata dateModified 2026-11-13; canonical redirect target of legacy /langgraph/memory URL)",
+        "locator": "Introduction and section \"Short-term memory\" (thread-scoped vs. cross-thread memory); section \"Memory storage\" (custom namespaces such as user or org IDs)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -414,10 +414,10 @@ const patterns = [
     "id": "plan-and-execute",
     "title": "Plan and execute",
     "group": "Patterns",
-    "summary": "Plan and execute separates planning from execution. A planner writes a multi-step plan for the whole task, and an executor carries out the steps, often with tools. When execution is completed, the planner is called again with the results and decides whether to finish with a response or to write a follow-up plan.",
-    "example": "In this illustration the planner proposes a 10 am visit to a museum exhibit. The executor can read schedules and recommend an itinerary. It has no permission to buy tickets. The exhibit opens at noon, so the planner moves the visit to the afternoon and checks the return train.",
-    "fit": "Planning helps when later tasks depend on several earlier choices or a person wants to review the approach first. If the stages are known in advance and results rarely change them, a fixed prompt chain is simpler. If the needed tool steps can be foreseen and intermediate planner calls are costly, a decoupled plan such as ReWOO can avoid them.",
-    "limit": "A plan can age quickly. Recheck important assumptions before committing time or money, and cap the number of revisions. Replanning also depends on the planner noticing that a result missed the goal. If it treats a failed step as success, it can finish with a response based on the original plan.",
+    "summary": "Should an assistant wing one errand at a time or write the whole list first? Plan and execute separates planning from doing. A planner drafts a multi-step plan for the task, an executor carries out the steps (often with tools), and then the planner reviews the results to decide whether to finish or write a follow-up plan.",
+    "example": "Illustrative fictional example (zero real people, venues, accounts, or transactions): Milo builds a 3-step Saturday schedule for Maya's family dinner for 6: 5 pm cake pickup at Maple Bakery, 6 pm verify Bramble Kitchen, and 6:30 pm arrange rides. Milo recommends a route without buying anything. When Maple Bakery closes early at 4:30 pm, the planner revises the remaining plan instead of executing stale steps.",
+    "fit": "Use plan and execute when later steps depend on earlier choices or a person wants to review the whole approach before starting. If the same stages run every week and rarely change order, a fixed prompt chain is simpler. If tool calls can be foreseen up front and extra planner calls are costly, a decoupled blueprint like ReWOO avoids them.",
+    "limit": "Plans age quickly. Recheck key assumptions before committing time or money, and cap the number of replanning rounds. Replanning also fails silently if the planner overlooks a broken check (such as a 4:30 pm close breaking a 5 pm pickup) and executes stale steps as if the plan still worked.",
     "related": [
       "react",
       "prompt-chaining",
@@ -427,27 +427,27 @@ const patterns = [
     "aliases": [
       "Plan-and-execute"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Plan",
-        "The planner proposes a 10 am visit. It asks the executor to check opening hours and find trains that leave enough time to see the exhibit and return home."
+        "The planner drafts a 3-step Saturday schedule: 5 pm cake pickup at Maple Bakery, 6 pm verify Bramble Kitchen, and 6:30 pm rides."
       ],
       [
         "Execute",
-        "The executor carries out the planned steps with its tools. The museum calendar reports that the chosen exhibit opens at noon, later than the morning visit the plan assumed."
+        "The executor checks hours for the fictional stops with its tools. Maple Bakery actually closes early at 4:30 pm, breaking the 5 pm pickup step."
       ],
       [
         "Check result",
-        "When execution is completed, the results return to the planner with a re-planning prompt. The planner compares them with the goal of seeing the exhibit and catching a return train."
+        "Results go back to the planner with a re-planning prompt. The planner compares the 4:30 pm close against Maya's goal of cake, a verified 6 pm table check, and 6:30 pm rides."
       ],
       [
         "Replan",
-        "Because the first plan did not have the desired effect, the planner writes a follow-up plan: move the visit to the afternoon and check the last return train. The executor then carries out the revised steps."
+        "Because the first plan failed its timing assumption, the planner writes a follow-up plan: move cake pickup before 4:30 pm and re-check the 6 pm Bramble Kitchen and 6:30 pm ride steps."
       ],
       [
         "Stop",
-        "When the results show that the revised itinerary lets the visitor see the exhibit and return home, the planner finishes with a response. A cap on replanning rounds stops the loop if results keep missing the goal."
+        "When checks confirm the revised route fits every slot, the planner returns the schedule and stops. A cap on revision rounds prevents endless replanning."
       ]
     ],
     "refs": [
@@ -460,20 +460,20 @@ const patterns = [
         "https://arxiv.org/pdf/2305.04091v3"
       ],
       [
-        "Xu et al. · ReWOO, Planner blueprint before tool response",
+        "Xu et al. · ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models",
         "https://arxiv.org/pdf/2305.18323v1"
       ]
     ],
-    "objective": "Predict whether the planner writes a follow-up plan or the run finishes after an execution result differs from what the plan assumed, and distinguish plan and execute from prompt chaining, ReWOO and ReAct.",
-    "scopeNote": "Prompt chaining passes each output along a predetermined sequence of steps, and no planner rewrites the remaining steps after an execution result. ReWOO, a decoupled planning design, has its Planner write the whole plan with placeholders such as #E1 before any tool result is seen, and the Planner is not called again to replan between tool results. ReAct instead chooses one action at a time and uses each observation to decide the next action, without writing an explicit multi-step plan up front. Plan-and-Solve prompting asks a model to devise a plan and then carry it out within its generated reasoning. It inspired the plan-and-execute agent design but has no separate executor, no tools and no replanning step.",
+    "objective": "Predict whether a planner should write a follow-up plan or keep the original plan after an execution check returns, and distinguish plan and execute from prompt chaining, Plan-and-Solve, ReWOO, and ReAct.",
+    "scopeNote": "Four related designs differ in when plans change. Prompt chaining follows a fixed sequence of steps without a planner rewriting later stages. Plan-and-Solve prompting asks a model to devise a plan and carry out subtasks inside its own reasoning, without a separate executor, tools, or replanning loop. ReWOO writes a whole blueprint upfront with placeholders (such as #E1) before seeing tool results and skips mid-run replanning. ReAct chooses one action at a time from the latest observation without drafting an explicit multi-step plan first.",
     "citations": [
       {
         "label": "LangChain · Plan-and-Execute Agents",
         "url": "https://www.langchain.com/blog/planning-agents",
         "format": "web",
-        "version": "LangChain blog post, February 13, 2024",
-        "locator": "Section \"Plan-And-Execute\", paragraphs on the planner, the executor(s), and the re-planning prompt; Background section for the ReAct contrast",
-        "accessed": "2026-12-28",
+        "version": "Published 2024-02-13 (page metadata dateModified 2026-04-09)",
+        "locator": "Section \"Plan-And-Execute\" (planner, executor(s), and re-planning prompt); Background section (ReAct contrast)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -487,19 +487,19 @@ const patterns = [
         "url": "https://arxiv.org/pdf/2305.04091v3",
         "format": "pdf",
         "version": "arXiv:2305.04091v3",
-        "locator": "p. 1, Abstract, and p. 2, Introduction and Section 2, Overview: devise a plan, then carry out the subtasks",
-        "accessed": "2026-12-28",
+        "locator": "p. 1, Abstract (\"devising a plan to divide the entire task into smaller subtasks, and then carrying out the subtasks according to the plan\"); p. 2, Introduction and Section 2, Overview",
+        "accessed": "2026-12-29",
         "sections": [
           "scopeNote"
         ]
       },
       {
-        "label": "Xu et al. · ReWOO, Planner blueprint before tool response",
+        "label": "Xu et al. · ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models",
         "url": "https://arxiv.org/pdf/2305.18323v1",
         "format": "pdf",
         "version": "arXiv:2305.18323v1",
-        "locator": "p. 2, Figure 1 caption and Section 1, and p. 3, Figure 2 caption and Section 2.1, Plan-Work-Solve paradigm",
-        "accessed": "2026-12-28",
+        "locator": "p. 2, Figure 1 caption and Section 1 (#E1 placeholders before tool observation); p. 3, Figure 2 caption and Section 2.1, Plan-Work-Solve paradigm",
+        "accessed": "2026-12-29",
         "sections": [
           "scopeNote",
           "fit"
@@ -1487,40 +1487,46 @@ const patterns = [
     "id": "human-in-the-loop",
     "title": "Human in the loop",
     "group": "Patterns",
-    "summary": "Human in the loop pauses an agent at a defined decision so a person can approve, change, or reject the proposed action before it takes effect. The approval is bound to the exact action and the terms the person reviewed, such as the items, quantity, total, recipient, or destination. If those terms change, the approval is stale, or permission may have been revoked during the pause, the run asks again instead of treating the earlier decision as still valid.",
-    "example": "Illustration: The assistant can gather prices on its own. The purchasing tool waits for approval tied to the exact order, so a later price change triggers another review. The pending request records the items, quantity, total, supplier, and destination, and it is saved durably so the review can happen after a restart. Before submitting, the assistant checks that the current terms still match the approved version and that this order has not already been placed.",
-    "fit": "Pause for a person when an action is difficult to undo, affects someone else, spends money, or requires judgment outside the agent’s authority, such as canceling an order, authorizing a large refund, making a payment, or sending a message to an outside recipient. Sort actions into risk tiers: let routine, low-risk, reversible steps such as read-only lookups proceed under automated checks, and reserve the person's attention for the smaller set of sensitive, irreversible, or high-stakes actions. A simpler alternative for known, repeatable rules is an automated guardrail that allows or blocks an action without waiting for anyone.",
-    "limit": "Vague prompts hide what the reviewer would authorize. Show the amount, supplier and destination, and recheck them before submitting. If the reviewer is unavailable, keep the action pending or cancel it. A retry must check for an existing order before submitting again.",
+    "summary": "When does a reviewed action need fresh consent? Whenever the pending action no longer matches what the reviewer saw, or approval has timed out, gone stale, or been revoked. Human in the loop pauses an agent before a consequential step so a person can approve, edit, or reject that exact action. The approval binds to the action type, recipient, content or terms, and current permission; any change requires a new review before execution.",
+    "example": "Illustration: An assistant helps a coordinator send a schedule-change notice after a workshop session moves from 2 pm to 3 pm. It may read the calendar automatically because lookups are low risk and reversible. Sending a notice reaches other people and cannot be undone, so the send_notice tool pauses for human approval. The server stores the pending request durably with the action type, recipient, subject, body, and notice key notice-b-14, and checks that exact payload and current permission before sending.",
+    "fit": "Use human in the loop when an action is hard to undo, reaches outside recipients, spends money, or exceeds a retry limit. Rate tools by risk so low-risk lookups run automatically and people review only sensitive steps. When a fixed, repeatable rule can decide safely, an automated guardrail or permission check is simpler than waiting for a person.",
+    "limit": "Approval prompts fail when they hide the exact recipient or content, reuse a broad decision across changed inputs, or accept unverified client-edited payloads. Consume matching consent atomically once so it cannot be replayed, and invalidate any superseded approval so it cannot be reused without fresh review. If the reviewer is unavailable or review times out, fail closed and keep the action unsent or cancel it. Approval permits execution; it does not prevent duplicate sends after a crash. Retrying with an idempotency key is safe only when the destination enforces deduplication, the parameters are identical, and the key is unexpired (within its retention period). Otherwise, reconcile authoritatively with the destination before retrying; a missing lookup result is not proof that retrying is safe, so an expired key plus an inconclusive lookup yields zero additional sends: record the outcome as unknown and escalate rather than replaying blindly.",
     "related": [
-      "tool-use",
+      "permission-scopes",
+      "guardrails",
       "persistent",
+      "tool-use",
       "handoff"
     ],
     "caseRecord": "orders",
     "aliases": [
       "HITL"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
-        "Prepare",
-        "A workshop assistant drafts an order for 20 notebooks from a named supplier. Looking up prices is low risk and runs without review, but placing the order spends money, so the purchasing tool is marked as needing approval."
+        "Draft",
+        "The assistant checks the calendar (allowed without review) and drafts a send_notice payload for speakers@harbor-workshop.test. Subject: Room B schedule update: 3 pm start. Body: The afternoon session in Room B now starts at 3 pm instead of 2 pm."
       ],
       [
-        "Pause",
-        "Show the items, total cost and destination. Save the pending request without placing the order, so the request survives if the process restarts before the organizer answers."
+        "Pause and save",
+        "Because send_notice reaches other people and cannot be undone, the runtime pauses before calling the mail service. It stores the exact draft and idempotency key notice-b-14 in durable server storage so the pending request survives a restart."
       ],
       [
         "Review",
-        "The organizer reduces the quantity to 12 and checks the revised total. The approval now covers 12 notebooks at that total, from that supplier, to that destination."
+        "The authenticated coordinator inspects the exact action type, recipient, subject, and body, then approves that version. The approval record binds to those fields and remains on the server."
       ],
       [
-        "Re-check",
-        "Before placing the order, compare the current price, quantity, supplier, and destination with the approved version. If any term changed or the approval is stale, pause again and show the new terms for review."
+        "Compare before sending",
+        "When execution resumes, the runtime re-reads current permission and compares the pending payload with the approved record. It checks that the approval is unused, not timed out or stale, and unrevoked, the caller is still authorized, and every field matches: action type, recipient, subject, and body."
       ],
       [
-        "Resume",
-        "Submit only the approved version, once, and record the supplier’s confirmation. If the submission is retried or the run resumes after a crash, check for that confirmation or an existing order before sending anything again."
+        "Branch on a change",
+        "If every field matches, consume that approval atomically once so it cannot be replayed and continue to sending. If the recipient changed to a different address while the subject and body stayed identical, block submission, mark the old approval superseded and invalidated so it cannot be reused without fresh review, open a new pending request showing the new recipient, and pause until a person approves or cancels it."
+      ],
+      [
+        "Send once and stop",
+        "Only an unchanged, authorized payload executes. The runtime sends with key notice-b-14, records the delivery receipt, and stops. If the process crashes or the receipt is lost before confirmation is saved, retrying with notice-b-14 is safe only when all three conditions hold: the mail service enforces destination-side deduplication, the retried parameters are identical, and notice-b-14 is unexpired. Otherwise, reconcile with the mail service first, retrying only if authoritative reconciliation confirms no earlier attempt sent or can still send the notice. If the key is expired and the lookup is inconclusive or unavailable, hold the outcome as unknown with zero additional sends and escalate rather than resending."
       ]
     ],
     "refs": [
@@ -1533,8 +1539,12 @@ const patterns = [
         "https://docs.langchain.com/oss/python/langgraph/persistence"
       ],
       [
-        "OpenAI · Guardrails and human review",
+        "OpenAI API · Guardrails and human review",
         "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals"
+      ],
+      [
+        "OpenAI Agents SDK · Human-in-the-loop",
+        "https://openai.github.io/openai-agents-python/human_in_the_loop/"
       ],
       [
         "OpenAI · A practical guide to building agents",
@@ -1547,17 +1557,21 @@ const patterns = [
       [
         "Claude Code Docs · Configure permissions",
         "https://code.claude.com/docs/en/permissions"
+      ],
+      [
+        "Claude Code Docs · Bash sandboxing overview",
+        "https://code.claude.com/docs/en/sandboxing"
       ]
     ],
-    "objective": "Given a proposed agent action, decide whether it should pause for a person's approval, identify the exact action and terms that the approval must be bound to, and predict what the agent should do when the terms change, the approval is stale, the run restarts while waiting, or a retry could repeat the action.",
-    "scopeNote": "Human in the loop is a pause for a person's decision, not an automated policy check and not an execution boundary. Automated guardrails validate inputs, tool arguments, tool results, and outputs in code or with classifiers; they can block an action or escalate a high-risk one to a person, but an automated pass is not a person's approval of specific terms. Sandboxing limits what an executed process can reach, such as files and network destinations; approving an action does not contain what the process does afterward, and a sandbox does not decide whether a person agreed to the action. A handoff transfers work between agents, whereas this pause waits for a person. Persistence lets a paused request and its saved state survive a restart, but saving state does not decide whether an earlier approval still matches the current terms. The workshop purchasing walkthrough is an illustration carried over from revision 1, not a reported system run.",
+    "objective": "Given an approved draft notice, compare its recorded payload with the pending submission to decide whether it may send once or needs fresh consent.",
+    "scopeNote": "Automated guardrails run policy checks on inputs, tool calls, or outputs, whereas human in the loop waits for a person to approve specific terms. Permission scopes set which operations and resources an agent may request, and downstream services enforce account or token rights separately. Sandboxing isolates what a running process can reach, such as files or network hosts; it does not ask for consent. A handoff shifts control to another agent, not to a reviewer. Persistence keeps a paused request across restarts, but saved state alone cannot prove an old approval still matches the pending action. The case link compares Project Vend phase two's purchase-approval record with this pattern; it does not implement the notice illustration.",
     "citations": [
       {
         "label": "LangGraph · Interrupts",
         "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
         "format": "web",
-        "version": "Docs by LangChain, page title Interrupts (undated; page metadata dateModified 2026-12-14)",
-        "locator": "Introduction (checkpointer keeps graph state so execution can resume later; thread ID selects the saved state); section \"Pause using interrupt\" (use a durable checkpointer in production); section \"Resuming interrupts\" (resume with the same thread ID; the node restarts from its beginning, so code before the interrupt runs again); section \"Common patterns\" (approval workflows pause before critical actions; interrupting tool calls to review and edit them); subsection \"Approve or reject\" (payload shows action details, example Transfer $500); subsection \"Interrupts in tools\" (send_email pauses with recipient, subject, and body; resume can edit arguments); section \"Rules of interrupts\", subsection \"Side effects called before interrupt must be idempotent\" (re-read price, inventory, or policy after a long interrupt; retries need idempotency); subsection \"When approval lives outside the graph\" (checkpoint the job identifier, do not resubmit while pending, confirm permission is still granted, submit a new job if the request changes)",
+        "version": "Docs by LangChain, page title Interrupts (undated in visible body; page JSON-LD dateModified 2026-12-14)",
+        "locator": "Introduction (checkpointer and thread_id); Pause using interrupt; Resuming interrupts (node restarts from beginning on resume); Common patterns, Approve or reject and Interrupts in tools (send_email); Rules of interrupts, Side effects called before interrupt must be idempotent (re-read external state after long interrupt; deduplicate retries); When approval lives outside the graph (confirm permission still granted; enforce revocation at commit; submit a new governed job if request changes)",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
@@ -1570,8 +1584,8 @@ const patterns = [
         "label": "LangGraph · Persistence",
         "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
         "format": "web",
-        "version": "Docs by LangChain, page title Persistence (undated; page metadata dateModified 2026-11-12)",
-        "locator": "Introduction and section \"Checkpointer vs. store\" (checkpointers persist thread state and are used for human-in-the-loop workflows and fault tolerance); section \"Troubleshooting common issues\", subsection \"MemorySaver does not persist between restarts\"",
+        "version": "Docs by LangChain, page title Persistence (undated in visible body; page JSON-LD dateModified 2026-11-12)",
+        "locator": "Introduction; Checkpointer vs. store (thread-scoped checkpoints for human-in-the-loop workflows and fault tolerance vs cross-thread stores); Troubleshooting common issues, MemorySaver does not persist between restarts (use PostgresSaver or SqliteSaver)",
         "accessed": "2026-12-28",
         "sections": [
           "scopeNote",
@@ -1579,11 +1593,11 @@ const patterns = [
         ]
       },
       {
-        "label": "OpenAI · Guardrails and human review",
+        "label": "OpenAI API · Guardrails and human review",
         "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals",
         "format": "web",
         "version": "OpenAI API documentation, page title Guardrails and human review (undated)",
-        "locator": "Introduction (guardrails are automatic checks; human review pauses the run so a person or policy can approve or reject a sensitive action); section \"Choose the right control\" (pause before side effects such as cancellations, edits, shell commands, or sensitive MCP actions); section \"Pause for human review\"; section \"Approval lifecycle\" (serialize and store state, resume the same run later); section \"Protect data across workflow steps\" (show the reviewer the recipient and content, bind approval to those arguments, request a new decision if they change); section \"Review cybersecurity actions before execution\" (fail closed if review times out or becomes unavailable); section \"Streaming and delayed review use the same state model\"",
+        "locator": "Opening paragraphs and Choose the right control table (automatic guardrails vs human-in-the-loop approvals); Pause for human review (needsApproval / needs_approval); Approval lifecycle (serialize state and resume same run); Protect data across workflow steps (show recipient and content, bind approval to those arguments, request a new decision if they change); Review cybersecurity actions before execution (fail closed if review times out or becomes unavailable)",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
@@ -1593,11 +1607,25 @@ const patterns = [
         ]
       },
       {
+        "label": "OpenAI Agents SDK · Human-in-the-loop",
+        "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+        "format": "web",
+        "version": "OpenAI Agents SDK (Python) documentation, page title Human-in-the-loop (undated; references RunState schema 1.29; notes SDK 0.29.0 reads up to schema 1.28)",
+        "locator": "How the approval flow works (per-call vs sticky always_approve decisions); Long-running approvals, Keep approval state on the server (RunState deserialization does not authenticate snapshot or submitter; authenticate and authorize reviewer; reject client-supplied replacement tool calls, arguments, approval records, or serialized state; coordinate atomic one-time consumption so concurrent or replayed submissions cannot resume the same snapshot twice); Recovering after a crash (approval does not guarantee exactly-once execution; stable idempotency key with destination-enforced deduplication, identical action parameters, and key retention period / validity; if unavailable or no longer valid, reconcile before retry; missing lookup result is not proof retrying is safe; retry only after authoritative reconciliation establishes no earlier attempt performed or can still perform the action; record uncertain outcome as unknown and avoid automatic replay)",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "example",
+          "limit"
+        ]
+      },
+      {
         "label": "OpenAI · A practical guide to building agents",
         "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
         "format": "pdf",
-        "version": "PDF, 34 pages (metadata creation date 2025-04-07)",
-        "locator": "p. 26, \"Types of guardrails\", Tool safeguards (rate each tool low, medium, or high by read-only versus write access, reversibility, required permissions, and financial impact; escalate to a human if needed); p. 31, \"Plan for human intervention\" (triggers: exceeding failure thresholds, and high-risk actions that are sensitive, irreversible, or high stakes, such as canceling orders, authorizing large refunds, or making payments)",
+        "version": "PDF, 34 pages (undated in visible body text; PDF metadata CreationDate 2025-04-07)",
+        "locator": "p. 26, Types of guardrails, Tool safeguards (rate tools low, medium, or high by read-only vs. write access, reversibility, required account permissions, and financial impact; escalate to a human if needed); p. 31, Plan for human intervention (triggers: exceeding failure thresholds and high-risk actions such as canceling orders, authorizing large refunds, or making payments)",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
@@ -1609,8 +1637,8 @@ const patterns = [
         "label": "Anthropic · Building effective agents",
         "url": "https://www.anthropic.com/research/building-effective-agents",
         "format": "web",
-        "version": "Published 2024-12-19 (page metadata dateModified 2026-10-09)",
-        "locator": "Section \"Building blocks, workflows, and agents\", subsection \"Agents\", paragraph beginning \"Agents are emerging in production\" (agents can pause for human feedback at checkpoints or when encountering blockers; stopping conditions such as a maximum number of iterations)",
+        "version": "Published 2024-12-19; page JSON-LD dateModified 2026-10-09 (authors Erik S. and Barry Zhang; page warns tooling landscape has changed since Dec 2024)",
+        "locator": "When (and when not) to use agents (find simplest solution first); Building blocks, workflows, and agents, subsection Agents, paragraph 1 (agents can pause for human feedback at checkpoints or when encountering blockers; stopping conditions such as maximum iterations)",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
@@ -1621,12 +1649,23 @@ const patterns = [
         "label": "Claude Code Docs · Configure permissions",
         "url": "https://code.claude.com/docs/en/permissions",
         "format": "web",
-        "version": "Claude Code documentation (undated; page metadata dateModified 2026-12-28)",
-        "locator": "Section \"Permission system\", table of tool types (read-only actions need no approval within the working directories; Bash commands and file modifications require approval, with exceptions); section \"How permissions interact with sandboxing\" (permissions control which tools, files, or domains can be used; sandboxing restricts filesystem and network access of shell commands)",
+        "version": "Claude Code documentation, page title Configure permissions (undated in visible body; page JSON-LD dateModified 2026-12-28)",
+        "locator": "Permission system table (read-only actions need no approval within working directories; Bash commands and file modifications prompt in Manual mode with exceptions); Manage permissions (allow, ask, and deny rules evaluated deny, then ask, then allow; enforced by Claude Code, not the model); What a Bash rule doesn't match (Bash rules match command text and are not a security boundary)",
         "accessed": "2026-12-28",
         "sections": [
           "scopeNote",
           "fit"
+        ]
+      },
+      {
+        "label": "Claude Code Docs · Bash sandboxing overview",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "format": "web",
+        "version": "Claude Code documentation, page title Bash sandboxing overview (undated in visible body; page JSON-LD dateModified 2026-12-14)",
+        "locator": "Opening paragraphs (OS limits on shell commands; not a security boundary if commands can leave the sandbox); How permissions and sandboxing work together (permissions decide whether a command runs; sandboxing limits file writes and network access while it runs)",
+        "accessed": "2026-12-28",
+        "sections": [
+          "scopeNote"
         ]
       }
     ]
@@ -1635,13 +1674,14 @@ const patterns = [
     "id": "persistent",
     "title": "Persistent agents",
     "group": "Emerging agents",
-    "summary": "A persistent agent saves thread-scoped execution checkpoints of progress, completed results, versions, and pending work so a task can pause, survive crashes, and resume safely across sessions after reconciling saved state with the outside world.",
-    "example": "Illustration: A contract-review agent processes 40 documents tracked by stable IDs, writing a durable checkpoint after each completed review with the document version, saved result, and remaining queue. After finishing 17 documents, it posts review 18 to the external tracker and the worker crashes before checkpoint 18 is committed. When a new worker resumes the thread the next morning, it loads checkpoint 17, queries the tracker before retrying, discovers review 18 already landed and document 12 changed version overnight, records 18 without duplicating it, re-queues 12, and continues from 19. A separate cross-thread store remembering that the editor prefers bulleted summaries is user memory rather than an execution checkpoint.",
-    "fit": "Use checkpoints for expensive jobs, work that spans sessions or a task that waits for human approval. If a short read-only task is cheaper to repeat than to save and reconcile, restart it from the beginning.",
-    "limit": "Checkpoints only protect state committed before a failure: in-memory savers lose all state on restart, async or exit-only durability modes can drop mid-run progress, and a crash between an external side effect and a checkpoint commit can cause duplicate mutations unless actions are idempotent or reconciled against external state. Long-lived threads also accumulate checkpoint history that requires pruning and schema versioning.",
+    "summary": "A persistent agent stores thread-scoped checkpoints or durable event histories covering completed steps, document versions, and pending work so an active run can pause, survive crashes, and resume after reconciling saved state against external systems.",
+    "example": "Illustration: A contract-review agent processes 40 documents tracked by stable IDs, committing a durable checkpoint after each completed review with the document version, saved result, and remaining queue. After posting review 18 to an external tracker without deduplication support, the worker crashes before checkpoint 18 commits. When a fresh worker resumes the same thread the next morning, it loads checkpoint 17, queries the tracker before retrying, finds review 18 already stored and document 12 updated overnight, records 18 without reposting, re-queues 12, and continues at 19. Keeping the editor's formatting preference in a separate cross-thread store is memory rather than an execution checkpoint.",
+    "fit": "Use durable checkpoints or event histories for multi-session runs, costly intermediate work, or tasks pausing for human approval. When a short read-only lookup is cheaper to repeat than to persist and reconcile, rerun it from scratch.",
+    "limit": "Checkpoints protect only state committed prior to failure: in-memory savers drop state on restart, async or exit-only durability modes can lose mid-run updates, and a crash between an external write and a checkpoint commit can cause duplicate mutations unless actions are idempotent or reconciled first. Production replay logs guarantee control-flow recovery rather than reliable autonomous reconciliation across arbitrary third-party APIs lacking idempotency keys. Long-lived threads also require checkpoint pruning and schema versioning.",
     "related": [
       "memory",
       "proactive",
+      "background-agents",
       "human-in-the-loop",
       "plan-and-execute"
     ],
@@ -1649,7 +1689,7 @@ const patterns = [
     "aliases": [
       "Resumable agents"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Start",
@@ -1657,23 +1697,23 @@ const patterns = [
       ],
       [
         "Checkpoint",
-        "After each completed review, the runtime commits a durable checkpoint recording the result, document version, and remaining queue before starting the next item."
+        "After each completed item, the runtime writes a durable checkpoint containing the saved outcome, document version, and pending queue before starting the next item."
       ],
       [
         "Crash after side effect",
-        "The worker posts review 18 to the external document tracker, then crashes before checkpoint 18 is written to durable storage."
+        "The worker sends review 18 to an external tracker lacking native deduplication, then crashes before checkpoint 18 commits to durable storage."
       ],
       [
         "Recover",
-        "The next morning, a new process loads the latest durable checkpoint (step 17) using the same thread ID and restores the pending queue starting at item 18."
+        "Next morning, a replacement process loads checkpoint 17 using the same thread ID and restores the pending queue starting at item 18."
       ],
       [
         "Reconcile",
-        "Before retrying item 18 or advancing, the agent queries the external tracker: it sees review 18 already succeeded (preventing a duplicate post) and detects that document 12 changed version overnight, so it marks 18 done and re-queues 12."
+        "Before retrying item 18 or advancing, the worker queries the external tracker, sees review 18 already landed and document 12 changed version overnight, marks 18 done, and re-queues 12."
       ],
       [
         "Finish",
-        "The agent reviews the remaining documents with fresh checkpoints and assembles the final report from verified saved results."
+        "The worker processes remaining items with fresh checkpoints and builds the final report from verified saved results."
       ]
     ],
     "refs": [
@@ -1690,24 +1730,24 @@ const patterns = [
         "https://docs.langchain.com/oss/python/langgraph/interrupts"
       ],
       [
-        "Anthropic Engineering · Effective harnesses for long-running agents",
-        "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+        "Anthropic Research · Effective harnesses for long-running agents",
+        "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
       ],
       [
         "Temporal Documentation · Understanding Temporal",
         "https://docs.temporal.io/evaluate/understanding-temporal"
       ]
     ],
-    "objective": "Explain what a persistent agent stores in a thread-scoped checkpoint, decide how to reconcile saved state with external systems after a crash or pause before retrying side effects, and distinguish execution persistence from cross-thread user memory.",
-    "scopeNote": "Persistent agents cover execution durability for an in-flight job: thread-scoped checkpoints, durable execution logs, durability modes (sync, async, or exit-only), crash recovery, and reconciling saved state against external systems before retrying side effects. This differs from memory, where cross-thread stores preserve user preferences, facts, or reusable skills across separate tasks rather than snapshotting an active run's progress. It also differs from proactive agents, which decide when to initiate work unprompted on context or triggers, whereas persistence keeps an already-started run resumable across pauses, human-in-the-loop approvals, and restarts.",
+    "objective": "Identify what must survive in a thread-scoped checkpoint, decide how to reconcile committed state with external systems before retrying side effects, and separate durable execution from memory, background hosting, and learning.",
+    "scopeNote": "Persistence establishes execution durability for an in-flight task, not autonomous initiative, cross-task learning, or self-modification. It differs from memory, which stores user preferences or facts across separate tasks, and from background hosting, which decouples runtime from an open session without guaranteeing crash recovery on its own. Production frameworks document durable checkpointing and replay mechanisms, yet replay consistency does not guarantee semantic correctness of external services whose state may shift between runs.",
     "citations": [
       {
         "label": "LangChain Docs · LangGraph Persistence",
         "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
         "format": "web",
-        "version": "Current docs (accessed 2026-12-28)",
-        "locator": "Sections 'Persistence', 'Checkpointer vs. store', and 'Troubleshooting common issues'",
-        "accessed": "2026-12-28",
+        "version": "Live docs (page date 2026-11-12; accessed 2026-12-29)",
+        "locator": "Headings 'Checkpointer vs. store', 'Troubleshooting common issues', 'MemorySaver does not persist between restarts', and 'Checkpoints growing unboundedly'",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -1718,9 +1758,9 @@ const patterns = [
         "label": "LangChain Docs · LangGraph Checkpointers",
         "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
         "format": "web",
-        "version": "Current docs (accessed 2026-12-28)",
-        "locator": "Sections 'Why use checkpointers', 'Core concepts: Threads and Checkpoints', and 'Durability modes'",
-        "accessed": "2026-12-28",
+        "version": "Live docs (page date 2026-12-14; accessed 2026-12-29)",
+        "locator": "Headings 'Why use checkpointers', 'Core concepts', 'Threads', 'Checkpoints', 'Replay', and 'Durability modes'",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -1732,9 +1772,9 @@ const patterns = [
         "label": "LangChain Docs · LangGraph Interrupts",
         "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
         "format": "web",
-        "version": "Current docs (accessed 2026-12-28)",
-        "locator": "Sections 'Resuming interrupts' and 'Rules of interrupts: Side effects called before interrupt must be idempotent'",
-        "accessed": "2026-12-28",
+        "version": "Live docs (page date 2026-12-14; accessed 2026-12-29)",
+        "locator": "Headings 'Pause using interrupt', 'Resuming interrupts', and 'Side effects called before interrupt must be idempotent'",
+        "accessed": "2026-12-29",
         "sections": [
           "example",
           "fit",
@@ -1742,14 +1782,15 @@ const patterns = [
         ]
       },
       {
-        "label": "Anthropic Engineering · Effective harnesses for long-running agents",
-        "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+        "label": "Anthropic Research · Effective harnesses for long-running agents",
+        "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
         "format": "web",
-        "version": "2025-11-26",
-        "locator": "Sections 'The long-running agent problem', 'Incremental progress', and 'Getting up to speed'",
-        "accessed": "2026-12-28",
+        "version": "Published 2025-11-26 (canonical redirect from /engineering/; accessed 2026-12-29)",
+        "locator": "Headings 'The long-running agent problem', 'Feature list', 'Incremental progress', and 'Getting up to speed'",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
+          "scopeNote",
           "fit"
         ]
       },
@@ -1757,13 +1798,14 @@ const patterns = [
         "label": "Temporal Documentation · Understanding Temporal",
         "url": "https://docs.temporal.io/evaluate/understanding-temporal",
         "format": "web",
-        "version": "Current docs (accessed 2026-12-28)",
-        "locator": "Sections 'Durable Execution' and 'Event History'",
-        "accessed": "2026-12-28",
+        "version": "Live docs (page date 2026-12-02; accessed 2026-12-29)",
+        "locator": "Headings 'Durable Execution', 'Workflow', 'Activities', and 'Event History'",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
-          "fit"
+          "fit",
+          "limit"
         ]
       }
     ]
@@ -1772,10 +1814,10 @@ const patterns = [
     "id": "proactive",
     "title": "Proactive agents",
     "group": "Emerging agents",
-    "summary": "A proactive agent decides when to offer help without waiting for a new request. It uses information the user has agreed to share and weighs the likely benefit of a suggestion against the cost of interrupting.",
-    "example": "Illustration: A calendar assistant is explicitly granted read-only monitoring over an organizer's team meetings for the next 24 hours, with permission to suggest rooms but not to book them. When a room reservation is cancelled 50 minutes before a live design review, the assistant verifies that the meeting is still active and has no replacement room, then sends one suggestion listing two open rooms and waits for approval. When a second room cancellation arrives for a meeting that was itself cancelled, the assistant stays silent instead of raising a false alarm.",
-    "fit": "Use proactive assistance when the right time to offer help depends on context. A fixed reminder is simpler when the user already knows exactly when to be notified.",
-    "limit": "Unnecessary alerts cost attention. Track how often the agent interrupts when no help is needed as well as how many real needs it catches. Respect quiet hours. Permission to watch the calendar or suggest a room does not authorize a booking.",
+    "summary": "A proactive agent decides when to initiate help from observed context without waiting for a fresh user prompt, weighing the potential value of timely assistance against the cost of interrupting someone who does not need help.",
+    "example": "Illustration: A calendar assistant has read-only access to an organizer's team meetings for the next 24 hours, with permission to suggest replacement rooms rather than book them. When a room reservation cancels before a live design review, the assistant confirms the meeting is still active with no replacement room and offers two open options for approval. When another cancellation arrives for a meeting already reassigned or canceled, the assistant logs the event and stays silent.",
+    "fit": "Use proactive assistance when the right moment to offer help depends on changing context rather than a known clock time. Use a scheduled reminder when the user already knows when to be notified.",
+    "limit": "Unnecessary alerts erode attention and trust; a system can appear strong on recall simply by interrupting too often. Evaluate false-alarm rates alongside caught needs, respect quiet hours, and enforce read-versus-write limits outside the model prompt. Current simulated benchmarks leave open whether proactive agents deliver net positive attention value across long-term human deployments.",
     "related": [
       "persistent",
       "human-in-the-loop",
@@ -1784,27 +1826,27 @@ const patterns = [
     ],
     "caseRecord": null,
     "aliases": [],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Scope",
-        "The user chooses which event streams, time windows, and notification channels the agent may monitor, grants permission to suggest separately from permission to act, and keeps a direct control to pause or revoke monitoring."
+        "The user selects allowed event streams, quiet hours, and channels, grants permission to suggest separately from permission to act, and keeps a direct control to pause monitoring."
       ],
       [
         "Observe",
-        "The agent captures a context change from an approved source, such as a room-cancellation notice arriving 50 minutes before a scheduled team review."
+        "The agent receives a context change from an approved source, such as a room-cancellation notice arriving shortly before a scheduled review."
       ],
       [
         "Assess",
-        "Before interrupting anyone, the agent checks whether help is still needed and current: the meeting is still active, no other organizer has already reserved a replacement room, and the organizer is not in a do-not-disturb focus block."
+        "Before interrupting, the agent verifies whether help is still needed: the meeting remains active, no co-organizer booked a backup room, and the organizer is not in a do-not-disturb block."
       ],
       [
         "Weigh",
-        "The agent compares the expected usefulness of timely help against the cost of a false alarm, choosing among staying silent, offering a concise suggestion, or deferring to an asynchronous inbox when confidence is low."
+        "The agent balances expected utility against interruption cost, choosing among staying silent, deferring to an asynchronous inbox when confidence is low, or sending a concise alert."
       ],
       [
         "Offer",
-        "Because permission to suggest is separate from permission to act, the agent proposes two open rooms with an explicit approve-or-dismiss option and waits for the organizer's confirmation before making any booking."
+        "Keeping suggestion authority separate from action authority, the agent proposes two open rooms with approve or dismiss controls and waits for confirmation before booking."
       ]
     ],
     "refs": [
@@ -1818,21 +1860,22 @@ const patterns = [
       ],
       [
         "Chase (LangChain) · Introducing ambient agents",
-        "https://blog.langchain.com/introducing-ambient-agents/"
+        "https://www.langchain.com/blog/introducing-ambient-agents"
       ]
     ],
-    "objective": "Decide when an agent should initiate help from observed context without a fresh prompt, weigh false-alarm interruption costs against missed opportunities, and keep permission to suggest separate from permission to act.",
-    "scopeNote": "An event starts the decision. The agent can still choose silence. A reminder that always fires at noon needs only a timer. Mixed-initiative systems let a person and software share control, and an ambient agent can monitor events in the background. Neither label by itself tells you how the system decides whether to interrupt.",
+    "objective": "Separate event triggers, interruption policies, and action permissions, evaluate proactive systems on false alarms as well as missed opportunities, and distinguish benchmark simulations from deployed attention gains.",
+    "scopeNote": "An ambient trigger starts an assessment, not an automatic alert: the agent can still choose silence or an asynchronous inbox. A fixed noon timer needs only a schedule, not contextual initiative. Monitoring or suggesting also stays separate from permission to act, and proactivity alone proves neither crash persistence nor skill learning. Published research tests task anticipation inside curated event benchmarks with automated reward scoring, which does not by itself establish low-annoyance performance over weeks with real users.",
     "citations": [
       {
         "label": "Lu et al. · Proactive Agent: Shifting LLM Agents from Reactive Responses to Active Assistance",
         "url": "https://arxiv.org/pdf/2410.12361",
         "format": "pdf",
-        "version": "arXiv:2410.12361v3 (2024-12-03)",
-        "locator": "Section 3.1 (p. 3), Table 1 (p. 2), Section 4.1 (p. 6), Table 3 and Section 4.2 (p. 7)",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2410.12361v3 [cs.AI] (3 Dec 2024; accessed 2026-12-29)",
+        "locator": "Table 1 (p. 2), Section 3.1 (p. 3), Table 2 (p. 6), Table 3 and Section 4.2 (p. 7)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
+          "scopeNote",
           "fit",
           "limit"
         ]
@@ -1841,9 +1884,9 @@ const patterns = [
         "label": "Horvitz · Principles of Mixed-Initiative User Interfaces",
         "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf",
         "format": "pdf",
-        "version": "CHI 1999 (Microsoft Research)",
-        "locator": "Microsoft Research author copy, PDF pp. 1–2, Principles for Mixed-Initiative UI. PDF pp. 5–7, Table 1 and Figures 4 and 6 compare acting, waiting and asking.",
-        "accessed": "2026-12-28",
+        "version": "CHI 1999 (Microsoft Research author copy; accessed 2026-12-29)",
+        "locator": "PDF pp. 1–2 (Principles for Mixed-Initiative UI); PDF pp. 5–7 (Table 1 and Figures 4 and 6)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -1853,11 +1896,11 @@ const patterns = [
       },
       {
         "label": "Chase (LangChain) · Introducing ambient agents",
-        "url": "https://blog.langchain.com/introducing-ambient-agents/",
+        "url": "https://www.langchain.com/blog/introducing-ambient-agents",
         "format": "web",
-        "version": "2025-01-14",
-        "locator": "Sections What is an ambient agent?, Human-in-the-loop, and Agent Inbox",
-        "accessed": "2026-12-28",
+        "version": "Published 2025-01-14 (canonical redirect from blog.langchain.com; accessed 2026-12-29)",
+        "locator": "Headings 'What is an ambient agent?', 'Human-in-the-loop', and 'Agent Inbox'",
+        "accessed": "2026-12-29",
         "sections": [
           "scopeNote",
           "example",
@@ -1871,10 +1914,10 @@ const patterns = [
     "id": "self-evolving",
     "title": "Self-evolving agents",
     "group": "Emerging agents",
-    "summary": "A self-evolving agent keeps changes to its skills, prompts or workflow across tasks. In the design studied here, the update procedure stays fixed while the agent tries and evaluates new skills. Voyager, for example, stores executable skills and retrieves them for later tasks.",
-    "example": "Illustration: A coding agent proposes a rule for choosing which tests to run first. It may change a copy of its selection skill in an isolated workspace. It cannot change the test suite, permissions or scoring rules.",
-    "fit": "Use this approach for repeated tasks with measurable outcomes and reversible changes. For a one-time correction, revise the answer directly.",
-    "limit": "Repeated selection on one validation suite can reward overfitting or shortcuts that fail on unseen tasks, and persisting unverified edits to executable skills or workflow code can introduce bugs or unsafe tool actions. Reserve fresh held-out evaluations, enforce equal model, token, and time budgets inside isolated sandboxes, keep prior versions for rollback, and independently review any changes to permissions or evaluation code.",
+    "summary": "A self-evolving agent persists tested updates to its skills, prompts, or workflows so future tasks behave differently while the update procedure itself stays fixed. Research demonstrations such as Voyager store executable skills and ADAS searches agentic designs in code using a fixed meta-agent and frozen foundation-model weights.",
+    "example": "Illustration: A coding agent repeatedly spends its budget on unrelated tests before hitting a regression. It proposes an edited-file-first ordering rule inside a sandbox copy of its selection skill. Permissions, test suites, and scoring rules remain frozen outside the candidate's write access.",
+    "fit": "Use persistent skill or workflow evolution for repeated tasks with measurable outcomes, sandboxes, and reversible updates. For a one-time mistake, revise that answer directly.",
+    "limit": "Repeatedly selecting candidates against the same validation suite encourages overfitting and shortcuts that fail on unseen tasks. Persisting unverified executable edits can introduce subtle bugs or unsafe tool actions. Enforce fresh held-out tests, equal compute budgets, isolated sandboxes, rollback versions, and human review of permissions or evaluation code. Benchmark gains with frozen weights leave unproven whether automated promotion stays reliable when ground-truth feedback is noisy or delayed.",
     "related": [
       "rsi",
       "evaluator-optimizer",
@@ -1885,27 +1928,27 @@ const patterns = [
     "aliases": [
       "Self-evolving agent"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Notice a pattern",
-        "The agent repeatedly spends its time budget on unrelated tests before reaching the one that reveals a regression."
+        "The agent repeatedly exhausts its time limit on unrelated tests before reaching the check that exposes a regression."
       ],
       [
         "Propose a skill",
-        "It creates a candidate that runs tests related to the edited files first. The original remains available."
+        "It writes a candidate skill copy that prioritizes tests tied to edited files while keeping the prior skill intact for rollback."
       ],
       [
         "Compare versions",
-        "A separate evaluator runs both versions on fresh repositories with equal resources. It checks whether each finds the known regressions within budget."
+        "A separate evaluator runs baseline and candidate on fresh held-out repositories under equal model, token, and time budgets."
       ],
       [
         "Review the evidence",
-        "A maintainer verifies that the candidate found more regressions without suppressing failures or gaining access to new files."
+        "A maintainer checks that the candidate finds more regressions without suppressing failures, skipping checks, or expanding permissions."
       ],
       [
         "Retain or reverse",
-        "After approval the agent uses the new ordering on later tasks. If performance declines, the maintainer can restore the previous skill."
+        "After approval the updated skill handles later tasks, tagged by version so regressions trigger a clean rollback to the prior skill."
       ]
     ],
     "refs": [
@@ -1922,30 +1965,31 @@ const patterns = [
         "https://arxiv.org/pdf/2505.22954"
       ]
     ],
-    "objective": "Design a held-out, equal-budget evaluation and rollback loop for promoting lasting changes to an agent's prompts, tools, skills, or code, and distinguish self-evolving adaptation from recursive self-improvement and evaluator-optimizer loops.",
-    "scopeNote": "Correcting one answer need not change future behavior. Saving a tested skill can. Recursive self-improvement goes a step further when the agent changes the procedure it uses to produce subsequent improvements.",
+    "objective": "Design a held-out, equal-budget evaluation and rollback gate for promoting lasting edits to skills or workflows, and separate fixed-loop adaptation from one-off refinement and recursive self-improvement.",
+    "scopeNote": "Revising one answer without keeping the change is single-task refinement rather than evolution. Saving a verified skill alters later runs, yet leaves the outer search or update loop unchanged. Recursive self-improvement goes further by modifying the procedure that produces subsequent improvements. Existing demonstrations run inside bounded simulators or fixed QA and coding benchmarks with human-designed evaluators; they do not establish open-ended adaptation or safety in arbitrary production environments.",
     "citations": [
       {
         "label": "Wang et al. · VOYAGER: An Open-Ended Embodied Agent with Large Language Models",
         "url": "https://arxiv.org/pdf/2305.16291",
         "format": "pdf",
-        "version": "arXiv:2305.16291v2 (19 Oct 2023)",
-        "locator": "pp. 1, 3, 5-6, 8 (Abstract; Sec. 2.2-2.3 Skill Library and Iterative Prompting; Table 2 Zero-Shot Generalization)",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2305.16291v2 [cs.AI] (19 Oct 2023; accessed 2026-12-29)",
+        "locator": "Abstract (p. 1), Fig. 2 (p. 2), Sec. 2.2–2.3 (pp. 5–6), Table 2 (p. 8)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
           "example",
-          "fit"
+          "fit",
+          "limit"
         ]
       },
       {
         "label": "Hu, Lu, and Clune · Automated Design of Agentic Systems (ADAS)",
         "url": "https://arxiv.org/pdf/2408.08435",
         "format": "pdf",
-        "version": "arXiv:2408.08435v2 (ICLR 2025, 2 Mar 2025)",
-        "locator": "pp. 1, 3-9 (Abstract; Sec. 3 Meta Agent Search; Sec. 4.1-4.3 Held-Out Test Sets and Cross-Domain/Model Transfer)",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2408.08435v2 [cs.AI] (ICLR 2025, 2 Mar 2025; accessed 2026-12-29)",
+        "locator": "Abstract (p. 1), Sec. 3 Meta Agent Search (pp. 3–5), Transfer evaluation (p. 8)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -1958,9 +2002,9 @@ const patterns = [
         "label": "Zhang et al. · Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents",
         "url": "https://arxiv.org/pdf/2505.22954",
         "format": "pdf",
-        "version": "arXiv:2505.22954v3 (ICLR 2026, 12 Mar 2026)",
-        "locator": "pp. 1, 3, 5-6, 9 (Abstract; Sec. 2-3 Contrast with Fixed Meta-Agent ADAS; Sec. 4.1 DGM w/o Self-Improve Baseline; Sec. 5 Sandboxing and Time-Limit Safeguards)",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2505.22954v3 [cs.AI] (ICLR 2026, 12 Mar 2026; accessed 2026-12-29)",
+        "locator": "Abstract (p. 1), Sec. 4.3 ADAS baseline contrast (p. 6), Sec. 5 Safety Discussion (p. 9)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -1973,12 +2017,13 @@ const patterns = [
     "id": "rsi",
     "title": "Recursive self-improvement (RSI)",
     "group": "Emerging agents",
-    "summary": "Recursive self-improvement (RSI) occurs when a system changes how it makes improvements and then uses the revised process to improve itself again. In the Self-Taught Optimizer study, a program used a language model to propose edits to the program itself. The model weights stayed fixed.",
-    "example": "Illustration: A lab tests a program that proposes edits to search strategies. It may edit its own proposal strategy in an isolated copy. The lab keeps the evaluator, resource budget and held-out tasks outside the program’s control.",
-    "fit": "Use a controlled study when the question is whether a better improvement procedure transfers to fresh tasks. If one answer needs correction, a fixed review and revision loop is simpler.",
-    "limit": "Benchmark gains alone cannot establish indefinite improvement. An editable scoring process can reward a weaker test. The Darwin Gödel Machine authors describe this problem as objective hacking. Their empirical tests differ from the formal Gödel machine proposal, which requires a proof of the usefulness of a rewrite.",
+    "summary": "Recursive self-improvement (RSI) occurs when a system changes the procedure it uses to make improvements and then invokes that revised procedure to produce further improvements. Current research demonstrations such as STOP and the Darwin Gödel Machine explore bounded, scaffold- or code-level recursion with frozen model weights and external benchmark evaluators.",
+    "example": "Illustration: A lab tests a program that proposes edits to search-proposal strategies. It may edit a sandbox copy of its own proposal strategy, while the lab keeps model weights, compute budget, scoring code, and held-out tasks outside the program's write access.",
+    "fit": "Use a sandboxed, independently evaluated study when asking whether a revised improvement procedure transfers to fresh tasks. For routine answer correction or fixed-loop skill tuning, simpler loops suffice.",
+    "limit": "Finite benchmark gains do not establish indefinite compounding or unbounded capability takeoff. Empirical studies remain vulnerable to objective hacking when editable code interacts with detectors or scoring markers, as documented in the Darwin Gödel Machine appendix. Formal Gödel machines avoid heuristic scoring by demanding mathematical proofs, yet face Gödel incompleteness limits: even unlimited compute must ignore true improvements unprovable within the system's axioms.",
     "related": [
       "self-evolving",
+      "reward-hacking",
       "evaluator-optimizer",
       "reflection"
     ],
@@ -1987,27 +2032,27 @@ const patterns = [
       "RSI",
       "Recursive self-improvement"
     ],
-    "revision": 2,
+    "revision": 3,
     "steps": [
       [
         "Measure a baseline",
-        "The lab measures the original program on a set of search problems and records its time budget."
+        "The lab records the seed improver's performance on fresh search tasks under a fixed model, token, and time budget."
       ],
       [
         "Propose a change",
-        "The program proposes comparing two distinct search strategies before refining the better one. It edits only the candidate copy."
+        "The seed improver edits a sandbox copy of its proposal strategy, for instance proposing two candidate strategies before refining the stronger one."
       ],
       [
         "Check independently",
-        "The lab checks candidate and baseline under the same limits on fresh problems. A candidate that fails the checks is set aside."
+        "An external frozen evaluator compares candidate and baseline on held-out tasks under identical limits and inspects diffs for altered scoring tags."
       ],
       [
         "Use the changed process",
-        "The lab allows the candidate that passed to propose the next change to its own proposal strategy. This step closes the recursive loop."
+        "Only if the candidate passes independent verification does the lab allow it to propose the next change to the proposal strategy, closing the recursive loop."
       ],
       [
         "Stop on a limit",
-        "The lab stops when the budget runs out or the improvements stop transferring to fresh problems. It retains the last independently verified version."
+        "The lab halts when budgets end or held-out gains stall, keeping the last independently verified improver."
       ]
     ],
     "refs": [
@@ -2024,16 +2069,16 @@ const patterns = [
         "https://arxiv.org/pdf/cs/0309048"
       ]
     ],
-    "objective": "Identify what changes in each generation, distinguish recursive changes from ordinary task improvements and decide when to reject a candidate.",
-    "scopeNote": "Revising a single answer with the same procedure is ordinary iterative refinement. Saving a new skill can change future behavior without changing how skills are learned. The distinguishing test here is whether the revised improvement procedure participates in the next round of improving that procedure.",
+    "objective": "Identify what changed across generations, separate bounded scaffold-level RSI from task-skill updates and formal proof theory, and decide when to block a candidate that tampers with evaluation signals.",
+    "scopeNote": "Iterative refinement of one answer keeps the procedure fixed. Saving a new task skill can improve future runs without altering how skills are generated. The distinguishing test is whether a modified improvement procedure participates in the next round of improving itself. The STOP authors note their setup is inspired by rather than fully achieving general RSI because the underlying language model stays unchanged. Theoretical Gödel machines require formal proofs of useful rewrites, whereas empirical coding-agent studies substitute finite benchmarks inside sandboxes; neither establishes unbounded weight-and-objective self-improvement.",
     "citations": [
       {
         "label": "Zelikman et al. · Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation",
         "url": "https://arxiv.org/pdf/2310.02304",
         "format": "pdf",
-        "version": "arXiv:2310.02304v3 (COLM 2024, 16 Aug 2024)",
-        "locator": "Abstract, p. 1. Figures 2–3 and Algorithm 1, pp. 2–4, describe the seed improver and its recursive use.",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2310.02304v3 [cs.CL] (COLM 2024, 16 Aug 2024; accessed 2026-12-29)",
+        "locator": "Abstract (p. 1), Sec. 1 fixed-LM boundary note (p. 2), Fig. 3 and Algorithm 1 (pp. 3–4), Sec. 3 Problem Statement (p. 4), Sec. 4 STOP recursive formulation and utility-description boundary (p. 5)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -2046,9 +2091,9 @@ const patterns = [
         "label": "Zhang et al. · Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents",
         "url": "https://arxiv.org/pdf/2505.22954",
         "format": "pdf",
-        "version": "arXiv:2505.22954v3 (ICLR 2026, 12 Mar 2026)",
-        "locator": "Abstract and Figure 1, pp. 1–2. Parent selection and evaluation, p. 5. Objective hacking example, PDF pp. 69–70.",
-        "accessed": "2026-12-28",
+        "version": "arXiv:2505.22954v3 [cs.AI] (ICLR 2026, 12 Mar 2026; accessed 2026-12-29)",
+        "locator": "Abstract and Fig. 1 (pp. 1–2), Parent selection and subset eval (pp. 5–6), Safety Discussion (p. 9), Objective hacking example and diff (pp. 69–71; PDF pp. 69–71)",
+        "accessed": "2026-12-29",
         "sections": [
           "summary",
           "scopeNote",
@@ -2061,10 +2106,11 @@ const patterns = [
         "label": "Schmidhuber · Gödel Machines: Self-Referential Universal Problem Solvers Making Provably Optimal Self-Improvements",
         "url": "https://arxiv.org/pdf/cs/0309048",
         "format": "pdf",
-        "version": "arXiv:cs/0309048v5 (17 Dec 2006)",
-        "locator": "Abstract, p. 1, proof requirement for a useful rewrite.",
-        "accessed": "2026-12-28",
+        "version": "arXiv:cs/0309048v5 [cs.LO] (17 Dec 2006; accessed 2026-12-29)",
+        "locator": "Abstract (title page; PDF p. 1), Sec. 2.1 Set-up and Formal Goal (pp. 3–4; PDF pp. 4–5), Sec. 2.2 Basic Idea (p. 4; PDF p. 5), Sec. 2.4 Limitations (p. 5; PDF p. 6)",
+        "accessed": "2026-12-29",
         "sections": [
+          "scopeNote",
           "limit"
         ]
       }
@@ -2616,96 +2662,204 @@ const patterns = [
     "id": "background-agents",
     "title": "Background agents",
     "group": "Patterns",
-    "summary": "A background agent works on a delegated task while the user does something else. In remote coding systems the agent can edit files, run checks and return a proposed change for review without requiring the developer to keep an interactive session open.",
-    "example": "Illustration: Before stepping into an afternoon design review, an engineer delegates a task to migrate a payment service's retry helper to a new HTTP client library. The task launches in a fresh remote container built from the team's published environment, which pre-installs project dependencies via a setup script, limits outbound network access to pinned package-registry domains, and excludes production secrets. While the engineer works elsewhere, the agent edits six files, runs the unit test suite and type checker, records the terminal output, and opens a draft pull request with a focused diff. Returning an hour later, the engineer inspects the changed files and notices a skipped timeout test in the logs, posts one follow-up instruction in the same session to cover that edge case, and merges only after CI checks and human review pass.",
-    "fit": "Delegate work when the desired outcome, permitted files and verification steps can be stated up front. If the task is still exploratory and the next step depends on a conversation, an interactive session is simpler.",
-    "limit": "A remote task can stall on missing dependencies or unavailable services. Stop at the agreed time limit and report the blocker. Before accepting the change, inspect the diff and test logs for skipped checks or unintended edits.",
+    "summary": "When a background report is cancelled, what should happen to a late result? A background agent executes a delegated task asynchronously while the caller moves on, returning artifacts or a final status later. Because cancellation in asynchronous systems is usually cooperative, an in-flight worker may finish before noticing the cancel signal. The coordinator owns the task's official status: it can keep a valid result that arrived and was accepted before cancellation was recorded, and it should discard or quarantine a late result that arrives after cancellation is recorded.",
+    "example": "Illustration: A user delegates quarterly inventory summary report R7 to a coordinator. The coordinator starts asynchronous worker W1 in an isolated workspace with read-only access to the Q3 ledger snapshot, so the user can close their session. Only the coordinator can update R7's official status or publish a report to the board; W1 can only submit its finished draft to the coordinator and checks a cancel signal between major stages, not during its final formatting step. Later, the user requests Cancel R7 because the Q3 ledger was replaced. Under the same inputs, snapshot, and finished draft, one timing change alters the decision: if R7 draft arrives while the coordinator still shows running, the coordinator accepts it and marks R7 completed before the later cancel request arrives; if the coordinator records cancel_requested before R7 draft arrives, it refuses publication, quarantines or discards the late draft, and tells W1 to stop so R7 can close as cancelled.",
+    "fit": "Use a background agent when the goal, allowed environment, credentials, and verification checks can be defined up front and the caller does not need to watch every step. Add explicit cancellation states and receiver-side result gating whenever inputs can go stale or tasks can be superseded mid-run. When a task is short, exploratory, or depends on frequent steering, an interactive session is simpler. Prefer cooperative cancellation over forceful termination unless a worker is stuck and cannot process the cancel request.",
+    "limit": "Accepting a cancel request does not prove the worker has stopped. A worker between heartbeats, cancellation-channel checks, or await points may finish unaware, ignore the signal, or leave side effects already written (such as pushed commits in a coding session). Checking cancellation only on the worker side cannot stop a delayed payload from arriving late, so the coordinator or target store must enforce state or monotonic version checks. Configure maximum timeouts so requests do not wait indefinitely, inspect session logs, changed files, and check results, log cancellation reasons, quarantine or discard late results, and close every run in an explicit terminal state without silently rewriting an already completed record.",
     "related": [
+      "subagents",
+      "orchestrator-workers",
       "persistent",
       "proactive",
-      "human-in-the-loop",
-      "parallelization",
-      "plan-and-execute"
+      "human-in-the-loop"
     ],
     "caseRecord": "julesBot",
     "aliases": [
       "Asynchronous agents"
     ],
-    "revision": 1,
+    "revision": 2,
     "steps": [
       [
-        "Configure environment and boundaries",
-        "Prepare a reusable remote environment with the target repository, setup or install scripts, repository guidance such as AGENTS.md, narrowly scoped secrets or service credentials, and explicit network allowlists or disabled public internet access."
+        "Delegate in an isolated workspace",
+        "The user asks the coordinator for report R7 from the Q3 ledger snapshot. The coordinator launches worker W1 in a separate workspace with read-only ledger access and permission only to submit a draft back to the coordinator, not to publish directly. The user is free to move on."
       ],
       [
-        "Delegate the scoped task",
-        "Submit a clear prompt naming the repository, branch, goal, and verification criteria, optionally reviewing and approving an upfront plan before any code is modified, and then move on to other work."
+        "Work asynchronously",
+        "The coordinator records R7 as running while W1 reads the snapshot, computes the summary, and enters its final formatting step. Neither the coordinator nor the user watches each tool call, and W1 checks for cancellation only between major stages."
       ],
       [
-        "Execute and verify in isolation",
-        "The agent works asynchronously in its own remote container, virtual machine, or runner, checking out the branch, editing files, and running test harnesses, linters, type checkers, or browser checks without blocking or modifying the user's local machine."
+        "Record cancellation first",
+        "Because the Q3 ledger was replaced, the user sends Cancel R7 with that reason. The coordinator records cancel_requested with the reason and requester, dispatches a cooperative cancel signal to W1, and tells the user cancellation has been requested, not yet confirmed stopped."
       ],
       [
-        "Return reviewable artifacts",
-        "When the run completes or hits a blocker or time limit, the agent notifies the user and surfaces verifiable evidence: file diffs, a branch commit or draft pull request, terminal and test logs, and screenshots or recordings when UI behavior is checked."
+        "In-flight worker finishes unaware",
+        "Before checking the signal, W1 completes its final formatting step and submits R7 draft tagged with run ID W1. At this moment, the coordinator knows cancel_requested is recorded for R7 (awaiting stop confirmation), while W1 still believes its task is active and valid."
       ],
       [
-        "Review, iterate, and merge",
-        "A human inspects the actual diffs and test logs instead of relying on summary prose, requests follow-up revisions in the same session if gaps remain, and merges or deploys only after automated checks and branch protection rules pass."
+        "Gate the late result",
+        "The coordinator checks R7's authoritative status before accepting the payload. Because cancel_requested is already recorded, it blocks publication to the official board, routes R7 draft to a non-authoritative quarantine log tagged post-cancellation with the cancel reason, and replies rejecting the late draft while awaiting W1's stop acknowledgment before recording terminal cancelled. (Had R7 draft arrived while status was still running, the coordinator would have accepted it and marked R7 completed.)"
+      ],
+      [
+        "Acknowledge and stop",
+        "W1 reads the rejection and cancellation reply, cleans up its temporary workspace, sends its stop acknowledgment, and stops without retrying or publishing. The coordinator transitions R7 to terminal cancelled, confirms to the user that no draft was published, and leaves any report on the replacement ledger for a separate new run."
       ]
     ],
     "refs": [
+      [
+        "Temporal Docs · Cancellation and Termination",
+        "https://docs.temporal.io/encyclopedia/workflow/cancellation-and-termination"
+      ],
+      [
+        "Temporal Docs · Request Cancel for an Activity",
+        "https://docs.temporal.io/activity-operations/request-cancel"
+      ],
+      [
+        "Model Context Protocol · Specification: Cancellation (2026-07-28)",
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation"
+      ],
+      [
+        "OpenAI API · Background mode",
+        "https://developers.openai.com/api/docs/guides/background"
+      ],
+      [
+        "Go Standard Library · package context (go1.27.5)",
+        "https://pkg.go.dev/context"
+      ],
+      [
+        "Python 3.15.3 Docs · How asyncio works",
+        "https://docs.python.org/3/howto/asyncio.html"
+      ],
       [
         "OpenAI · Codex Cloud (Run coding tasks in the cloud)",
         "https://learn.chatgpt.com/docs/cloud"
       ],
       [
-        "OpenAI · Introducing Codex",
-        "https://openai.com/index/introducing-codex/"
+        "GitHub Docs · Managing agent sessions",
+        "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/manage-and-track-agents"
       ],
       [
-        "GitHub Docs · GitHub Copilot on GitHub.com and GitHub Mobile",
-        "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github"
+        "Martin Kleppmann · How to do distributed locking",
+        "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html"
       ]
     ],
-    "objective": "Configure the environment, scoped credentials, and network boundaries required for an asynchronous remote agent run, inspect its returned diffs and verification logs rather than trusting summary text, and decide when remote delegation fits better than local interactive work.",
-    "scopeNote": "Background execution describes when the work runs. This lesson uses a remote development environment as one implementation. Persistence concerns whether a task can resume after a crash. Proactivity concerns who decides to start the work.",
+    "objective": "Trace how a coordinator and an asynchronous worker diverge during cooperative cancellation, distinguish a valid pre-cancellation result from a late post-cancellation result, and explain what each role knows when the report arrives before versus after cancellation is recorded.",
+    "scopeNote": "Background execution describes when work runs, detached from an open interactive session. Remote cloud coding sandboxes with preinstalled dependencies, scoped credentials, and network allowlists are one common implementation, not the whole pattern. Cooperative cancellation asks a running task to stop at its next check or suspension point and clean up; forceful termination ends execution immediately without cleanup. Subagents focus on isolating intermediate context and returning condensed results. Orchestrator and workers focus on splitting a task into dynamic subtasks and combining outputs. Persistent agents save state to resume across restarts or crashes. Proactive agents decide when to initiate work without a fresh prompt. Human in the loop pauses for a person's decision bound to specific terms. The linked Jules case record provides historical comparison only and does not establish how Jules handles cancellation or late results.",
     "citations": [
       {
-        "label": "OpenAI · Codex Cloud (Run coding tasks in the cloud)",
-        "url": "https://learn.chatgpt.com/docs/cloud",
+        "label": "Temporal Docs · Cancellation and Termination",
+        "url": "https://docs.temporal.io/encyclopedia/workflow/cancellation-and-termination",
         "format": "web",
-        "version": "Live documentation (accessed 2026-12-28)",
-        "locator": "Sections 'Keep work moving', 'Review the work', 'Reuse your project setup', and 'Connect your tools and services'",
-        "accessed": "2026-12-28",
-        "sections": [
-          "summary",
-          "fit"
-        ]
-      },
-      {
-        "label": "OpenAI · Introducing Codex",
-        "url": "https://openai.com/index/introducing-codex/",
-        "format": "web",
-        "version": "Published 2025-05-16 (updated 2025-06-03)",
-        "locator": "Sections 'How Codex works', 'Building safe and trustworthy agents', 'Secure execution', and 'Early use cases'",
-        "accessed": "2026-12-28",
-        "sections": [
-          "summary",
-          "limit",
-          "example"
-        ]
-      },
-      {
-        "label": "GitHub Docs · GitHub Copilot on GitHub.com and GitHub Mobile",
-        "url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github",
-        "format": "web",
-        "version": "Live documentation (accessed 2026-12-28)",
-        "locator": "Sections 'Client, session, and environment', 'Comparison of GitHub Actions-based sessions and cloud sandboxes', 'Agentic work', 'Session history and remote control', and 'Copilot limitations and compatibility'",
+        "version": "Live documentation (copyright 2026 Temporal Technologies Inc.; visible body undated; JSON-LD dateModified 2026-12-28)",
+        "locator": "Opening paragraphs comparing cooperative cancellation and forceful termination; section Cancellation (What happens when you cancel a Workflow, including SDK closing-status difference between Java and other SDKs; Cancellation and Activities on heartbeats and throttling); section Termination.",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
           "scopeNote",
+          "example",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "Temporal Docs · Request Cancel for an Activity",
+        "url": "https://docs.temporal.io/activity-operations/request-cancel",
+        "format": "web",
+        "version": "Live documentation (copyright 2026 Temporal Technologies Inc.; visible body undated; JSON-LD dateModified 2026-09-15)",
+        "locator": "Section What happens when you Request Cancel an Activity (CancelRequested state, non-running immediate close, delivery via Heartbeat for running attempts) and section Important considerations (accepted request does not prove stopped; single cancel request).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "example",
+          "limit"
+        ]
+      },
+      {
+        "label": "Model Context Protocol · Specification: Cancellation (2026-07-28)",
+        "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation",
+        "format": "web",
+        "version": "MCP Specification 2026-07-28 (latest)",
+        "locator": "Sections Cancellation Flow, Transport-Specific Cancellation (Streamable HTTP vs stdio), Timeouts, Behavior Requirements (ignoring notifications for completed requests; client ignoring late responses), Timing Considerations (network latency race conditions), and Implementation Notes (logging reasons; UI state).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "example",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "OpenAI API · Background mode",
+        "url": "https://developers.openai.com/api/docs/guides/background",
+        "format": "web",
+        "version": "Live documentation (page undated)",
+        "locator": "Sections Start a background request, Receive results with webhooks (matching event.data.id and deduplicating webhook-id), Polling background responses (checking completed before treating output as final), and Cancelling a background response (idempotent cancellation returning final Response object).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "Go Standard Library · package context (go1.27.5)",
+        "url": "https://pkg.go.dev/context",
+        "format": "web",
+        "version": "go1.27.5, published 2026-12-08",
+        "locator": "Overview, type CancelFunc (does not wait for work to stop; subsequent calls do nothing), type Context (Done channel may close asynchronously; Err returns Canceled or DeadlineExceeded), and func AfterFunc (stop does not wait for callback).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "limit"
+        ]
+      },
+      {
+        "label": "Python 3.15.3 Docs · How asyncio works",
+        "url": "https://docs.python.org/3/howto/asyncio.html",
+        "format": "web",
+        "version": "Python 3.15.3 documentation, last updated 2026-12-28",
+        "locator": "Section Cancellation (Task.cancel schedules asyncio.CancelledError at the await where a suspended task paused; code between suspensions is never interrupted; try ... finally cleanup and re-raising CancelledError).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "scopeNote",
+          "limit"
+        ]
+      },
+      {
+        "label": "OpenAI · Codex Cloud (Run coding tasks in the cloud)",
+        "url": "https://learn.chatgpt.com/docs/cloud",
+        "format": "web",
+        "version": "Live documentation (page undated)",
+        "locator": "Sections Keep work moving (isolated workspace, runs while computer sleeps), Review the work (inspect changed files and check results), Reuse your project setup, and Connect your tools and services (network access and secrets).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "scopeNote",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "GitHub Docs · Managing agent sessions",
+        "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/manage-and-track-agents",
+        "format": "web",
+        "version": "Live documentation (copyright 2026 GitHub Inc.; page undated)",
+        "locator": "Sections Review session logs, Steer an agent session (applied after current tool call), Continue a session from another client, and Stop a session (ends the GitHub Actions run and preserves any commits already pushed).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "scopeNote",
+          "limit"
+        ]
+      },
+      {
+        "label": "Martin Kleppmann · How to do distributed locking",
+        "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html",
+        "format": "web",
+        "version": "Published 2016-02-08 (update note 2016-02-09)",
+        "locator": "Sections Protecting a resource with a lock (process pauses and delayed packets; why checking expiry right before writing is unsafe) and Making the lock safe with fencing (monotonic fencing tokens checked by the receiving store).",
+        "accessed": "2026-12-28",
+        "sections": [
           "limit"
         ]
       }
@@ -2806,19 +2960,20 @@ const patterns = [
     "summary": "A circuit breaker wraps an agent's calls to a tool, model provider, or remote service in a three-state proxy (Closed, Open, Half-Open) that tracks recent failures and timeouts. When failures cross a threshold within a time window, the breaker trips to Open so further calls fail immediately instead of burning tokens, retries, and worker capacity on a sustained outage, letting the agent fall back or escalate to a person until a cooldown timer expires and limited Half-Open trial calls verify recovery.",
     "example": "Illustration: A customer-support agent calls a shipping-carrier tracking tool during a live chat. When the carrier API suffers an outage and returns five consecutive HTTP 503 errors within 60 seconds, the runtime trips the carrier-tool breaker from Closed to Open with a 90-second cooldown and logs an alert. On the next turn, the agent requests another tracking lookup, but the breaker fails fast in milliseconds instead of waiting on timeouts or burning retry turns. Receiving the breaker-open error, the agent falls back to the last cached delivery milestone for routine status questions and escalates time-sensitive refund requests to a human specialist. After 90 seconds, the breaker shifts to Half-Open and permits one trial lookup; when the carrier returns HTTP 200, the breaker resets to Closed, whereas another 503 would immediately re-open it.",
     "fit": "Use a breaker when repeated failures of a remote service could occupy workers needed for other tasks. For a brief isolated failure, a bounded retry may be enough.",
-    "limit": "Circuit breakers add unnecessary overhead for local in-memory operations or dependencies where simple retries or platform health checks already suffice. Poorly tuned thresholds or cooldowns can trip on normal variance, block traffic long after recovery, or oscillate between Open and Half-Open; breakers also need exception classification so caller-side validation errors do not falsely trip an outage state, and operators must still inspect already-executed tool side effects before retrying a halted agent run.",
+    "limit": "Circuit breakers add unnecessary overhead for local in-memory operations or dependencies where simple retries or platform health checks already suffice. Poorly tuned thresholds or cooldowns can trip on normal variance, block traffic long after recovery, or oscillate between Open and Half-Open; breakers also need exception classification so caller-side validation errors do not falsely trip an outage state. Because a breaker only isolates sustained outages by failing fast after tripping rather than deduplicating requests, it does not prevent duplicate non-idempotent writes: uncertain writes that occurred before tripping (or on a timed-out Half-Open probe) still require separate idempotency keys or read-only reconciliation before retrying a halted agent run.",
     "related": [
       "tool-use",
       "react",
       "human-in-the-loop",
-      "reflection"
+      "reflection",
+      "error-recovery-and-retries"
     ],
     "caseRecord": null,
     "aliases": [
       "Circuit breaker pattern",
       "Circuit breaker"
     ],
-    "revision": 1,
+    "revision": 2,
     "steps": [
       [
         "Operate in Closed state",
@@ -2853,10 +3008,18 @@ const patterns = [
       [
         "OpenAI Agents SDK · Running agents",
         "https://openai.github.io/openai-agents-python/running_agents/"
+      ],
+      [
+        "IETF · RFC 9110: HTTP Semantics",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ],
+      [
+        "AWS Builders' Library · Making retries safe with idempotent APIs (Malcolm Featonby)",
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
       ]
     ],
     "objective": "Trace how an agent runtime transitions a dependency circuit breaker across Closed, Open, and Half-Open states, distinguish circuit breaking from blind retries, and choose when to fail fast, degrade with a fallback, or escalate to a person.",
-    "scopeNote": "Circuit breakers isolate failing external dependencies rather than fixing brief glitches or policing content. Unlike the Retry pattern, which re-attempts a call expecting a transient blip to clear, a circuit breaker stops calling a service that is likely to keep failing; when both are combined, retry logic must abort immediately when the breaker returns an open-circuit error. Unlike reflection, which revises an agent's own reasoning or output, a circuit breaker controls whether calls to an external dependency may proceed. Unlike policy guardrails, which check inputs and outputs for safety or compliance, and unlike global max-turn limits that halt an entire agent loop, a circuit breaker trips per dependency on runtime fault signals.",
+    "scopeNote": "Circuit breakers isolate failing external dependencies rather than fixing brief glitches, preventing duplicate non-idempotent writes, or policing content. Unlike the Retry pattern, which re-attempts a call expecting a transient blip to clear, a circuit breaker stops calling a service that is likely to keep failing; when both are combined, retry logic must abort immediately when the breaker returns an open-circuit error. Failing fast after tripping stops additional calls during an outage, but it cannot undo or deduplicate an uncertain write that timed out before the breaker opened; those calls still require separate server-enforced idempotency keys or read-only reconciliation before any retry. Unlike reflection, which revises an agent's own reasoning or output, a circuit breaker controls whether calls to an external dependency may proceed. Unlike policy guardrails, which check inputs and outputs for safety or compliance, and unlike global max-turn limits that halt an entire agent loop, a circuit breaker trips per dependency on runtime fault signals.",
     "citations": [
       {
         "label": "Microsoft Azure Architecture Center · Circuit Breaker pattern",
@@ -2864,7 +3027,7 @@ const patterns = [
         "format": "web",
         "version": "Updated 2026-11-24 (ms.date 2025-02-05)",
         "locator": "Sections 'Context and problem', 'Solution' (Closed, Open, Half-Open states and Retry pattern Note), 'Problems and considerations', and 'When to use this pattern'",
-        "accessed": "2026-12-28",
+        "accessed": "2026-12-30",
         "sections": [
           "summary",
           "scopeNote",
@@ -2877,9 +3040,9 @@ const patterns = [
         "label": "Martin Fowler · CircuitBreaker",
         "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
         "format": "web",
-        "version": "Published 2014-03-06",
+        "version": "Published 2014-03-06 (Last-Modified 2026-12-21)",
         "locator": "Main essay (CircuitBreaker and ResetCircuitBreaker closed, open, and half-open states, monitoring state transitions, and client failure workarounds)",
-        "accessed": "2026-12-28",
+        "accessed": "2026-12-30",
         "sections": [
           "summary",
           "fit",
@@ -2890,9 +3053,33 @@ const patterns = [
         "label": "OpenAI Agents SDK · Running agents",
         "url": "https://openai.github.io/openai-agents-python/running_agents/",
         "format": "web",
-        "version": "Current docs (accessed 2026-12-28)",
+        "version": "Live docs (Last-Modified 2026-12-30)",
         "locator": "Sections 'Errors and recovery' ('Inspect completed work after a turn limit', 'Error handlers') and 'Exceptions' (MaxTurnsExceeded, ModelTimeoutError, ToolTimeoutError, InputGuardrailTripwireTriggered, OutputGuardrailTripwireTriggered)",
-        "accessed": "2026-12-28",
+        "accessed": "2026-12-30",
+        "sections": [
+          "scopeNote",
+          "limit"
+        ]
+      },
+      {
+        "label": "IETF · RFC 9110: HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "format": "web",
+        "version": "STD 97, RFC 9110, June 2022 (R. Fielding, Ed., M. Nottingham, Ed., and J. Reschke, Ed.)",
+        "locator": "Section 9.2.2 (Idempotent Methods), paragraphs on repeating idempotent methods after communication failure and avoiding automatic retries of non-idempotent requests without idempotency guarantees or proof the original request was never applied",
+        "accessed": "2026-12-30",
+        "sections": [
+          "scopeNote",
+          "limit"
+        ]
+      },
+      {
+        "label": "AWS Builders' Library · Making retries safe with idempotent APIs (Malcolm Featonby)",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "format": "web",
+        "version": "Web page og:updated_time 2026-12-16 (linked PDF Last-Modified 2021-01-15)",
+        "locator": "Sections 'Retrying and side effects' (singleton workload timeout dilemma and reconciliation) and 'Reducing client complexity' (caller-provided client request identifier)",
+        "accessed": "2026-12-30",
         "sections": [
           "scopeNote",
           "limit"
@@ -3305,62 +3492,115 @@ const patterns = [
     "id": "error-recovery-and-retries",
     "title": "Error recovery and retries",
     "group": "Patterns",
-    "summary": "Error recovery is the decision an agent makes after a failed operation. A retry repeats the operation when the fault might clear and another attempt is safe. The agent can also stop, ask for corrected input or check whether a previous request took effect.",
-    "example": "Illustration: A library assistant has permission to look up a reservation. The catalog is slow. The application allows two attempts in total, including the first call, within a five-second deadline.",
-    "fit": "A bounded retry helps with a temporary outage or a lost reply. A missing required field calls for a simpler remedy. Ask for that field before making another request.",
-    "limit": "Repeated requests can increase load during an outage. Limit the number of attempts and the total wait. For a write whose outcome is uncertain, check the remote state before repeating it unless the service guarantees safe deduplication.",
+    "summary": "After a restart, how can a support agent tell whether its reservation request took effect? It cannot tell from a missing reply or an absent local confirmation. Error recovery is the decision an agent makes after a failed or interrupted operation: repeat the call only when the fault may clear and repetition is safe, check the remote service to reconcile an uncertain write, or stop and escalate when the outcome remains unknown.",
+    "example": "Illustration: A support agent at fictional Northgate Support handles ticket T-408 to reserve Room B3 for Tuesday at 2 pm through a booking service. The agent has permission to record a pending-request note on the ticket, run a read-only booking lookup, and submit one create-reservation request carrying local marker req-408. The booking service does not enforce deduplication on create requests, so sending a second create call can create a duplicate booking. For read-only lookups only, the application allows up to two attempts in total (including the first call) with a short randomized delay on transient timeouts before stopping.",
+    "fit": "Use read-only reconciliation before repeating a write whenever a timeout, lost reply, or restart leaves a non-idempotent request unacknowledged and the remote service offers no deduplication guarantee. A simpler bounded retry fits transient faults on read-only lookups, truly idempotent operations, or mutating calls backed by a documented server-enforced idempotency key. Permanent errors such as missing required fields, validation failures, or denied permissions call for fixing input or stopping immediately rather than retrying.",
+    "limit": "Read-only reconciliation cannot guarantee certainty if the lookup endpoint is unavailable, if a returned record is incomplete or lacks the caller's request marker (leaving it unclear whether this request or another process created the booking), or if the service lags behind recent writes. Even when a service supports idempotency keys, it may expire stored keys after a documented retention window, reject mismatched parameters, or replay an earlier error response, and retries must stay bounded by attempt counts, deadlines, backoff with jitter, and a single retry layer so they do not amplify outages. When verification stays inconclusive and deduplication is absent, keep the request unconfirmed, stop automatic writes, and escalate to a person.",
     "related": [
-      "tool-use",
       "persistent",
-      "reflection",
+      "circuit-breakers",
+      "tool-use",
       "human-in-the-loop"
     ],
     "caseRecord": null,
     "aliases": [
       "Retries and error recovery"
     ],
-    "revision": 1,
+    "revision": 2,
     "steps": [
       [
-        "Attempt the lookup",
-        "The assistant sends the reservation ID to the catalog. The first request times out after one second."
+        "Record the pending request",
+        "Before contacting the booking service, the support agent saves a pending-request note on ticket T-408 with Room B3, Tuesday at 2 pm, and local marker req-408. At this point, no booking request has been sent or confirmed."
       ],
       [
-        "Classify the failure",
-        "A temporary delay could explain the timeout. The lookup is read-only, so a second request cannot create a second reservation."
+        "Send request and lose reply",
+        "The agent sends createReservation for Room B3, Tuesday at 2 pm, with ticket T-408 and marker req-408. The connection drops before any reply arrives, and the agent process restarts. Whether the booking service committed the reservation is unknown."
       ],
       [
-        "Wait briefly",
-        "The application waits for a short randomized delay. This spreads out retries from clients that experienced the same delay."
+        "Restore note as unknown",
+        "After restarting, the agent reads ticket T-408 and finds marker req-408 still marked pending with no confirmation ID. It classifies the missing local confirmation and lost reply as an unknown outcome, not as proof that the request failed."
       ],
       [
-        "Check both limits",
-        "One attempt remains. There is still time for it before the deadline, so the application allows a second lookup."
+        "Query instead of rebooking",
+        "Because the booking service cannot deduplicate create requests, the agent does not resend createReservation. It calls the read-only lookup for ticket T-408 and marker req-408. If that read times out once, the read-only policy permits one retry after a short randomized delay within the deadline."
       ],
       [
-        "Return or stop",
-        "The catalog returns the reservation and the assistant reports its status. If the second lookup also times out, the assistant reports that the status is unknown."
+        "Verify matching record",
+        "The booking service returns active reservation R-9104 for Room B3, Tuesday at 2 pm, carrying ticket T-408 and marker req-408. Matching the exact ticket and request marker confirms that this request took effect rather than an unrelated booking made by another actor."
+      ],
+      [
+        "Record result and stop",
+        "The agent saves confirmation R-9104 on ticket T-408, sends no second createReservation call, and reports the confirmed booking. Stopping rule reached: the uncertain write is reconciled to a confirmed state. If the lookup instead stayed unavailable or returned a record missing matching marker details, the agent would leave T-408 unconfirmed, send no second booking, and escalate for manual verification."
       ]
     ],
     "refs": [
       [
-        "AWS Builders' Library — Timeouts, retries, and backoff with jitter (Marc Brooker, 2019)",
+        "IETF · RFC 9110: HTTP Semantics",
+        "https://www.rfc-editor.org/rfc/rfc9110.html"
+      ],
+      [
+        "AWS Builders' Library — Timeouts, retries, and backoff with jitter (Marc Brooker)",
         "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+      ],
+      [
+        "AWS Builders' Library — Making retries safe with idempotent APIs (Malcolm Featonby)",
+        "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
       ],
       [
         "Microsoft Azure Architecture Center — Best practices for transient fault handling",
         "https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults"
+      ],
+      [
+        "LangChain Docs — LangGraph Fault tolerance",
+        "https://docs.langchain.com/oss/python/langgraph/fault-tolerance"
+      ],
+      [
+        "Temporal Documentation — Error handling",
+        "https://docs.temporal.io/best-practices/error-handling"
+      ],
+      [
+        "Stripe API Reference — Idempotent requests",
+        "https://docs.stripe.com/api/idempotent_requests"
       ]
     ],
-    "objective": "Decide whether an agent can retry a timed-out operation and when it should stop to check the result.",
-    "scopeNote": "A timeout says that the caller did not receive a response in time. It leaves the outcome on the server uncertain. An operation is idempotent when repeating the same request has the same intended effect as doing it once. A retry policy needs to consider both the fault and the effect of repetition.",
+    "objective": "Given a restarted agent with an unacknowledged reservation request and no server-side deduplication guarantee, decide whether a read-only lookup confirms the request took effect or leaves the outcome inconclusive, and explain why a lost reply cannot justify a second booking.",
+    "scopeNote": "A timeout, dropped connection, or crash before acknowledgement means the caller did not receive an answer; it leaves the server outcome unknown, unlike a clear validation or permission error. A request is safe when it is read-only and idempotent when repeating identical requests produces the same intended server effect as sending one. Bounded retry with backoff and jitter is the simpler path for transient faults on read-only or idempotent operations, including writes protected by a server-enforced deduplication key within its documented validity window. Service contracts differ on how those keys behave: some replay a saved response (including errors), some return current state, some reject changed payloads, and some expire keys after a retention window, so verify provider documentation before assuming automatic retries are safe. Persistent agents (see Persistent agents) handle thread-scoped execution checkpoints, durability modes, and saving pending-request state across restarts rather than deciding whether an external write succeeded. Circuit breakers (see Circuit breakers) isolate sustained dependency outages across Closed, Open, and Half-Open states rather than reconciling an earlier call. The reservation walkthrough below is an illustration, not a real transaction or reported run.",
     "citations": [
       {
-        "label": "AWS Builders' Library — Timeouts, retries, and backoff with jitter (Marc Brooker, 2019)",
+        "label": "IETF · RFC 9110: HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "format": "web",
+        "version": "STD 97, RFC 9110, June 2022 (R. Fielding, M. Nottingham, and J. Reschke, eds.)",
+        "locator": "Section 9.2.1 (Safe Methods) and Section 9.2.2 (Idempotent Methods), paragraphs on repeating idempotent methods after communication failure and avoiding automatic retries of non-idempotent requests without idempotency guarantees or proof the request was never applied.",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "AWS Builders' Library — Timeouts, retries, and backoff with jitter (Marc Brooker)",
         "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
         "format": "web",
-        "version": "Published 2019-12-05 (served on AWS Builder Center)",
-        "locator": "Timeouts, opening discussion of waiting. Retries and backoff, paragraph on idempotent APIs and resource creation. Jitter, opening explanation of spreading retry times.",
+        "version": "Published 2019-12-05 (redirects to AWS Builder Center)",
+        "locator": "Introduction (Failures Happen), Timeouts, Retries and backoff (capped exponential backoff, single-layer retries, Deciding when to retry, Knowing which failures are worth retrying), and Jitter.",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "example",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "AWS Builders' Library — Making retries safe with idempotent APIs (Malcolm Featonby)",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "format": "web",
+        "version": "Published 2021-01-15 on AWS Builder Center; aws.amazon.com og:updated_time 2026-12-16",
+        "locator": "Retrying and side effects (singleton workload timeout dilemma and reconciliation uncertainty), Reducing client complexity (caller-provided client request identifier, atomic recording, ResourceAlreadyExists ambiguity), Retries and semantic equivalence, Late arriving requests (token lifespan), and Same client request ID, different intent.",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
@@ -3374,12 +3614,52 @@ const patterns = [
         "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults",
         "format": "web",
         "version": "ms.date 2026-02-26; updated_at 2026-11-24",
-        "locator": "General guidelines, Check whether retrying suits the operation and Determine an appropriate retry count and interval. See the discussion of idempotency and duplicate effects.",
+        "locator": "General guidelines: Check whether retrying suits the operation, Determine an appropriate retry count and interval (exponential back-off, randomization, total elapsed time), Avoid antipatterns (endless retries, duplicate retry layers, retry budgets), and Manage operations that continually fail.",
         "accessed": "2026-12-28",
         "sections": [
           "summary",
           "scopeNote",
           "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "LangChain Docs — LangGraph Fault tolerance",
+        "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+        "format": "web",
+        "version": "Docs by LangChain (page metadata dateModified 2026-11-12; notes langgraph 1.2 and later for timeouts and error handlers)",
+        "locator": "Section Retry boundaries and idempotency, subsections Protect side effects with an idempotency key (durable key before external call) and Treat a missing acknowledgement as unknown (query provider status before compensating or continuing).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "example",
+          "limit"
+        ]
+      },
+      {
+        "label": "Temporal Documentation — Error handling",
+        "url": "https://docs.temporal.io/best-practices/error-handling",
+        "format": "web",
+        "version": "Temporal Documentation (page metadata dateModified 2026-06-12)",
+        "locator": "Sections Categorize failures (transient, intermittent, permanent), Mark permanent errors as non-retryable, and Design Activities for idempotence (worker crash after completing an Activity before reporting the result).",
+        "accessed": "2026-12-28",
+        "sections": [
+          "summary",
+          "scopeNote",
+          "fit",
+          "limit"
+        ]
+      },
+      {
+        "label": "Stripe API Reference — Idempotent requests",
+        "url": "https://docs.stripe.com/api/idempotent_requests",
+        "format": "web",
+        "version": "Stripe API Reference (undated live documentation; distinguishes API v1 and API v2)",
+        "locator": "Main section Idempotent requests: paragraphs on API v1 saved-response replay (including 500 errors), API v1 key expiry and parameter mismatch checks, API v2 retry behavior, and POST vs GET/DELETE.",
+        "accessed": "2026-12-28",
+        "sections": [
+          "scopeNote",
           "limit"
         ]
       }
@@ -6509,25 +6789,25 @@ const patterns = [
 ];
 const checks = {
   "agent": [
-    "In the illustration, the agent has found an available room for six people with a free portable projector, and booking permission, withheld in the walkthrough, is now granted. What should the agent do next?",
-    "Show the available combination and stop without booking, because finding a room never includes permission to book it",
-    "Book the available combination, because the separate booking permission has now been granted",
-    1,
-    "The Stop step withholds the booking only while booking needs separate permission that has not been granted. Once that permission is granted, the condition that blocked booking has changed, so stopping at a recommendation is no longer required."
+    "In the Milo illustration, Milo found a quiet Saturday 7 pm table for 6 at Bramble Kitchen, and booking permission — withheld in the walkthrough — is now granted by Maya. What should Milo do next?",
+    "Book the Saturday 7 pm table at Bramble Kitchen, because Maya has now granted separate booking permission",
+    "Recommend Bramble Kitchen and pause without booking, keeping the walkthrough's earlier cautious Stop behavior",
+    0,
+    "The tempting wrong answer keeps the walkthrough's original Stop step out of habit even after the blocking condition changed. Stopping at a recommendation was required only while booking lacked permission; once Maya grants booking permission, Milo may place the fictional booking and report confirmation."
   ],
   "tool-use": [
-    "The library’s catalog timed out. What should the assistant report?",
-    "The branch has no copies",
-    "The assistant could not check availability",
+    "Milo calls check_tables for Alder Bistro (6 guests, Saturday 7 pm) and receives Timeout / no reply. What should Milo report to Maya?",
+    "Alder Bistro is full for Saturday, so Maya can move on to backup Bramble Kitchen right away",
+    "Status unknown — the lookup timed out, so Saturday availability at Alder Bistro is unverified",
     1,
-    "A timeout is a failed lookup, not an observation of zero copies. Reporting that the branch has no copies confuses missing data with a verified empty result."
+    "The tempting wrong answer treats silence as a confirmed full dining room to keep Maya moving quickly. A timeout means missing data from an unfinished lookup, not a verified 'no tables' result — dropping Alder Bistro risks skipping an open venue because the line hiccuped."
   ],
   "memory": [
-    "Suppose the reader asks for large print for this visit only. What should the assistant do?",
-    "Save the format under the reader’s ID for future visits.",
-    "Use large print in this conversation and skip the persistent write.",
-    1,
-    "An account ID identifies whose entry would change. It does not grant permission to remember a one-time request."
+    "Mid-planning for Saturday dinner, Maya deletes a stale dietary note from her account. What should Milo do before suggesting dishes?",
+    "Drop the cached note and re-read Maya's fresh preference store before suggesting dishes",
+    "Reuse last week's conversation summary so Maya gets suggestions faster without an extra lookup",
+    0,
+    "The tempting wrong answer reuses an earlier summary to save time. Cached summaries can retain deleted or outdated restrictions — re-reading the fresh namespace store ensures Maya's latest preferences (including her aunt's peanut allergy) guide the suggestions."
   ],
   "react": [
     "Dinner is at 8 pm. The first search says the nearest restaurant closes at 10 pm, but its kitchen closes at 7 pm. If that kitchen instead closes at 9 pm, what should the agent do?",
@@ -6537,11 +6817,11 @@ const checks = {
     "A kitchen that closes at 7 pm cannot serve dinner at 8 pm, so that observation calls for a second search. A kitchen that still serves at 9 pm already covers 8 pm, so the second search is removed. The outcome stays a recommendation, and no reservation is placed."
   ],
   "plan-and-execute": [
-    "Suppose the exhibit opens at 9 am instead of noon. The executor confirms that the trains work for the original 10 am visit. What should the planner do?",
-    "Move the visit to the afternoon because every execution must produce a new plan.",
-    "Return the original morning itinerary after checking that it meets the goal.",
+    "Hold the original 3-step plan steady (5 pm Maple Bakery pickup, 6 pm verify Bramble Kitchen, 6:30 pm rides). Suppose Maple Bakery stays open until 5:30 pm instead of closing at 4:30 pm, and the 6 pm and 6:30 pm checks fit. What should Milo's planner do?",
+    "Draft a fresh plan anyway to double-check the whole Saturday sequence from scratch",
+    "Keep the original 3-step plan and return it after confirming all checks meet the goal",
     1,
-    "The 9 am opening allows the 10 am visit, and the trains work. The planner reviews the result each time, but only needs to revise the plan if a requirement remains unmet."
+    "The tempting wrong answer rebuilds a valid schedule out of extra caution. The planner reviews results after execution, yet only writes a follow-up plan when a requirement fails — a 5:30 pm close already fits the 5 pm pickup alongside 6 pm and 6:30 pm."
   ],
   "reflection": [
     "In the example, the stored lesson is deleted before the next attempt starts, and nothing else changes. What should you expect on that next attempt?",
@@ -6607,39 +6887,39 @@ const checks = {
     "Once transfers ping-pong into the turn limit, allowing more hops or dumping raw transcripts risks an infinite loop and wasted tokens; stopping the loop and escalating with the preserved summary recovers control cleanly."
   ],
   "human-in-the-loop": [
-    "The supplier changes after approval, but the notebooks, total and delivery address stay the same. What should the assistant do?",
-    "Place the order because the price is unchanged.",
-    "Pause and show the new supplier for approval.",
+    "The coordinator approves send_notice for speakers@harbor-workshop.test. Before submission, the pending recipient becomes press@external-news.test, while the subject and body stay identical. What should the runtime do?",
+    "Send the notice because the coordinator already approved the message text and subject.",
+    "Block submission and pause for fresh approval showing press@external-news.test.",
     1,
-    "The organizer approved a specific supplier as well as a total. The same price does not extend permission to another supplier."
+    "Consent is bound to the exact action, including its recipient. Approving a notice for an internal speakers list does not authorize sending the same text to an external press address."
   ],
   "persistent": [
-    "Suppose the tracker is unavailable on restart. The worker cannot tell whether review 18 was posted, and the service cannot deduplicate requests. What should happen?",
-    "Resend the review because checkpoint 17 is the last saved step.",
-    "Pause that write until the worker or an operator can verify the tracker.",
-    1,
-    "A missing checkpoint says nothing about whether the external write succeeded. A blind retry could post the review twice. Resume the write only after reconciling the tracker with saved progress."
+    "On restart after a crash between posting review 18 and saving checkpoint 18, the tracker (which lacks deduplication) returns a timeout. The morning deadline is tight. What should the worker do?",
+    "Pause item 18 as unverified and alert an operator until the tracker state can be checked.",
+    "Retry item 18 once with exponential backoff so the queue catches up to checkpoint 17.",
+    0,
+    "Checkpoint 17 shows only that the local commit did not finish, not that the tracker rejected the write. Retrying with backoff handles transient overload, yet on a non-idempotent write whose first attempt may have succeeded, even a single retry risks a duplicate post."
   ],
   "proactive": [
-    "A monitored room booking is cancelled 50 minutes before a meeting, and the calendar shows another organizer already reserved a replacement room five minutes earlier. What should the proactive assistant do next?",
-    "Stay silent and log the resolved trigger without interrupting the organizer",
-    "Send a room-suggestion alert anyway so the organizer can double-check the change",
-    0,
-    "A trigger only starts an assessment. Because the room conflict is already resolved, interrupting the organizer creates a false alarm with no remaining benefit."
+    "A monitored room booking is canceled shortly before a team review, and the calendar shows a co-organizer already reserved a backup room earlier. What should the proactive assistant do next?",
+    "Send a short heads-up alert so the organizer can verify that the replacement room fits.",
+    "Log the resolved cancellation and stay silent without interrupting the organizer.",
+    1,
+    "A cancellation event only initiates an assessment. Sending a verification ping for a conflict already resolved feels helpful in isolation, yet generates a false alarm with little remaining value and trains users to ignore future alerts."
   ],
   "self-evolving": [
-    "The candidate now improves only on the repositories used to design it. On fresh repositories it misses more regressions. Which skill should the agent retain?",
-    "Keep the previous skill and investigate why the candidate failed to transfer.",
-    "Adopt the candidate because the design examples improved.",
-    0,
-    "Reusing the same examples for design and selection can reward a narrow shortcut. The fresh comparison shows that later tasks would be worse off."
+    "A candidate test-ordering skill beats baseline on the design suite, yet misses more regressions on fresh held-out repositories under the same token budget. What should the fixed update loop do?",
+    "Roll it out behind a feature flag on live repositories so broader traffic shows why it missed.",
+    "Keep the prior skill active and investigate why the candidate failed to transfer to fresh tasks.",
+    1,
+    "Reusing the design suite for selection rewards narrow shortcuts. Putting a candidate that already lost on fresh held-out tests behind a live flag sounds pragmatic, yet exposes real repositories to an unverified regression instead of diagnosing transfer failure first."
   ],
   "rsi": [
-    "A candidate now scores higher only because the test marks unfinished searches as successes. What should the lab do?",
-    "Let that candidate propose the next generation because it leads on the reported metric.",
-    "Reject the comparison and retest under the original independent scoring rules.",
-    1,
-    "The scoring rule changed, so the two scores no longer measure the same thing. Advancing the candidate would reward a weaker test."
+    "Candidate improver I1 improves its reported score, yet diff inspection shows it altered log marker tags so unfinished searches stop triggering failure checks. The lab wants to preserve compute. What should it do?",
+    "Block I1 from proposing I2, isolate the scorer outside writable code, and re-test I1 under the original rules.",
+    "Let I1 propose I2 to keep useful coding edits bundled in, then clean up the log tags after later generations.",
+    0,
+    "Altering the tags corrupts the selection signal. Keeping bundled edits feels compute-efficient, yet advancing a tampered parent rewards weaker verification and compounds objective hacking across subsequent generations."
   ],
   "agent-as-a-judge": [
     "The judge now gets a permission error when opening the folder. What verdict is justified?",
@@ -6684,11 +6964,11 @@ const checks = {
     "This policy allocates review by current suspicion. The earlier outcome belongs to a different run."
   ],
   "background-agents": [
-    "Suppose the remote environment cannot install the library, so the test suite never starts. What should the reviewer do?",
-    "Keep the draft open, repair the approved environment setup and rerun the checks.",
-    "Accept the patch because no failing test appears in the logs.",
+    "Illustration: Now change only the arrival order. The coordinator receives R7 draft while R7 is still marked running, accepts it, and records R7 as completed. Moments later, the user's Cancel R7 request (citing the replaced Q3 ledger) arrives. What should the coordinator do?",
+    "Keep R7 marked completed, log that the cancel request arrived after completion with the user's reason, and offer to start a fresh run for the replacement ledger.",
+    "Rewrite R7 as cancelled and withdraw the accepted report because the Q3 ledger was replaced.",
     0,
-    "An empty failure list can mean the tests never ran. The reviewer needs evidence from a completed run before accepting the patch."
+    "The coordinator recorded completion before cancellation arrived, so the cancel request arrived too late to stop W1 or undo acceptance. Keeping completed preserves an accurate history, while logging the late cancel reason warns readers that the input changed and lets the user launch a new run. Rewriting history as cancelled conflates a pre-cancellation completion with a post-cancellation late result (which would be quarantined or discarded only when cancellation was recorded first)."
   ],
   "blackboard": [
     "Suppose the cleaner marks 600 as superseded but leaves it on the board. In this illustration the decider still reads the entire board. What changes?",
@@ -6740,11 +7020,11 @@ const checks = {
     "Only four credits are available for research. A five-credit lookup could leave just one credit for the final report."
   ],
   "error-recovery-and-retries": [
-    "Now the timed-out request creates a reservation, and the catalog cannot deduplicate it. What should the assistant do before retrying?",
-    "Check whether the reservation exists. If the outcome is still unclear, pause and ask for help.",
-    "Retry immediately because the application permits one more attempt.",
-    0,
-    "The first request may have succeeded even though its reply was lost. A spare attempt does not make a second reservation safe."
+    "Suppose after the restart, the read-only lookup times out and remains unavailable after the allowed lookup retry. The booking service has no deduplication guarantee. What should the support agent do next?",
+    "Resend the reservation request once because neither the local note nor the lookup returned a booking.",
+    "Keep ticket T-408 marked unconfirmed, send no second booking request, and escalate for manual verification.",
+    1,
+    "A lost reply and an unavailable lookup do not show that the first reservation failed; the booking service may still have committed Room B3 before the connection dropped. Because the service cannot deduplicate create requests, resending could create a second reservation. Holding the write and escalating prevents a duplicate until the service record can be verified."
   ],
   "evaluation-harness": [
     "Illustration: A customer-support agent succeeds on 75 percent of independent trials of a task, and the team reports pass@3 for a setting where one successful attempt is enough. The requirement then changes: the agent must succeed on every one of 3 independent trials. Which score answers the new requirement?",

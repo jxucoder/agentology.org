@@ -83,7 +83,7 @@ $('#sidebar').innerHTML=groups.map(([name,items])=>`<div>${name?'<strong>'+name+
   `<a data-nav="${id}" href="#${id}">${icon(names[id]||id)}${pages[id]}</a>`).join('')}</div>`).join('');
 $('#search').innerHTML=icon('search')+'<span>Search Agentology</span><kbd>⌘ K</kbd>';
 $('#random').innerHTML=icon('random')+'<span>Random article</span>';
-$('#readingList').innerHTML=icon('bookmark');
+$('#saved-link').innerHTML=icon('bookmark');
 $('#menu').innerHTML=icon('menu');
 function toggleMenu(open){
   document.body.classList.toggle('menu-open',open);
@@ -189,7 +189,7 @@ function syllabus(id){
     const rest=patterns.filter(p=>p.group===group&&!shown.has(p.id)).map(p=>p.id);
     return rest.length?'<h2>More lessons</h2>'+listing(rest):'';
   };
-  if(id==='start')return `${more('101','Take the free introductory course')}<p class="lead">What turns a model’s answer into an action? Follow an agent from its first observation to the moment it needs your permission.</p>
+  if(id==='start')return `${study.prediction(0)}${more('101','Take the free introductory course')}<p class="lead">What turns a model’s answer into an action? Follow an agent from its first observation to the moment it needs your permission.</p>
     <h2>1. Learn the building blocks</h2>${curated(['agent','tool-use','memory'])}
     <h2>2. Trace a decision</h2>${curated(['react','plan-and-execute','human-in-the-loop'])}
     <h2>3. Test your understanding</h2>
@@ -233,6 +233,7 @@ function topicPage(p,n){
     ${animated?'':scope}
     ${p.objective?'<p><strong>Learning goal</strong> · '+escape(p.objective)+'</p>':''}
     ${animated?FlowLab.markup(id,icon):''}
+    ${Playgrounds.has(id)?Playgrounds.markup(id,ext):''}
     <h2>How it works</h2><p>${escape(p.example)}${cite('example')}</p>
     ${animated?FlowLab.explanation(id)+scope:`<div class="demonstration">
       <div class="sequence">${steps.map(([name],i)=>`<button data-step="${i}"><span>${i+1}</span>${escape(name)}</button>`).join('')}</div>
@@ -243,18 +244,32 @@ function topicPage(p,n){
     </div>`}
     ${FlowExamples.has(id)?'<details class="flow-transcript"><summary>Full lesson steps</summary><ol>'+
       steps.map(([name,text])=>'<li><strong>'+escape(name)+'</strong> · '+escape(text)+'</li>').join('')+'</ol></details>':''}
-    <h2>When to use it</h2><p>${escape(p.fit)}${cite('fit')}</p><h2>Limitations</h2><p>${escape(p.limit)}${cite('limit')}</p>
+    ${n==='101'?'<details class="deeper"><summary>Go deeper</summary>':''}
+    ${n==='101'?'<h3>When to use it</h3>':'<h2>When to use it</h2>'}<p>${escape(p.fit)}${cite('fit')}</p>${n==='101'?'<h3>Limitations</h3>':'<h2>Limitations</h2>'}<p>${escape(p.limit)}${cite('limit')}</p>
+    ${n==='101'?'</details>':''}
     <h2>Check your understanding</h2><p>${escape(question)}</p>
     <div class="options"><button>${escape(first)}</button><button>${escape(second)}</button></div>
     <p id="reason" aria-live="polite"></p>${study.onward(p,n)}
+    ${study.transfer(id,n)}
     <h2>See also</h2><p>${p.related.map(id=>link(id)).join(' · ')}</p>${extra?'<p>'+extra+'</p>':''}
     <h2>References</h2><ol id="sources">${refs}</ol>`;
 }
 function bindTopic(p,n){
   study.bindTutor(p,n);
+  if(Playgrounds.has(p.id))Playgrounds.bind($('.pg'),p.id);
   $$('.citation').forEach(b=>b.onclick=()=>$$('#sources li')[Number(b.dataset.source)].focus());
+  const hint=study.quizHint(p.id,n);
+  let attempted=false;
   $$('.options button').forEach((button,i)=>button.onclick=()=>{
     const [,,,answer,reason]=checks[p.id];
+    if(hint&&!attempted){
+      attempted=true;
+      if(i!==answer){
+        siteMetrics.quiz?.(false);
+        $('#reason').textContent='Take another look. '+hint;
+        return;
+      }
+    }
     $$('.options button').forEach((b,j)=>{
       b.classList.toggle('right',j===answer);b.classList.toggle('wrong',j===i&&i!==answer);
     });
@@ -471,10 +486,15 @@ function render(){
     disposeLab=mountIntro($('.intro'));
   }
   else{
-    if(topic){content=topicPage(topic,course);bind=()=>bindTopic(topic,course);}
+    if(key==='labs'){
+      const id=Playgrounds.has(arg)?arg:'react';
+      content=Playgrounds.markup(id,ext,true)+'<h2>All simulations</h2>'+study.page(key);
+      bind=()=>Playgrounds.bind($('.pg'),id);
+    }
+    else if(topic){content=topicPage(topic,course);bind=()=>bindTopic(topic,course);}
     else if(Object.hasOwn(study.pages,key)){content=study.page(key);bind=()=>study.bind(key,render);}
     else if(node)content=record(arg);
-    else if(['start','patterns','emerging'].includes(key))content=syllabus(key);
+    else if(['start','patterns','emerging'].includes(key)){content=syllabus(key);if(key==='start')bind=study.bindPrediction;}
     else if(key==='agents'||key==='archive'){content=directory(key==='agents');bind=()=>bindDirectory(key==='agents',arg);}
     else if(key==='compare'){content=comparison([arg,arg2]);bind=bindComparison;}
     else if(['parameters','scaling','benchmarks'].includes(key)){content=metricsPage(key);bind=()=>bindMetrics(key);}
